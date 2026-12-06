@@ -373,6 +373,7 @@ button.plain{padding:8px 12px;font-size:15px}
   <div class="row">メモ自動消去<div class="seg" data-k="autoMemo"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">数字の大きさ<div class="seg" data-k="big"><button data-v="0">大</button><button data-v="1">特大</button></div></div>
   <div class="row">BGM<div class="seg" data-k="bgm"><button data-v="0">OFF</button><button data-v="1">小</button><button data-v="2">中</button><button data-v="3">大</button></div></div>
+  <div class="row">曲<div class="seg" data-k="bgmOld"><button data-v="0">しゃろう風</button><button data-v="1">元の曲</button></div></div>
   <div class="row">振動<div class="seg" data-k="vib"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">ねこ<div class="seg" data-k="cat"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">タイマー<div class="seg" data-k="timer"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
@@ -862,6 +863,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.18.12', d:'2026-12-06', items:['🎵 BGMを、しゃろうさんへのリスペクトをこめて作り直しました（オルゴールのメロディはそのまま）。やわらかいエレピの和音、ブラシのような小さなビート、2周目はガットギターのアルペジオ、古いテープのような音のゆらぎ','🎼 設定の「曲」で、元の曲にも切りかえられます']},
   {v:'0.18.11', d:'2026-11-30', items:['📐 縦が短い画面でも、ホーム画面の 8×8・9×9 まで全部見えるようにしました']},
   {v:'0.18.10', d:'2026-11-30', items:['📲 iPhoneで「ホーム画面に追加」の案内を、開いているブラウザ（Safari・Chromeなど）に合わせて出すようにしました']},
   {v:'0.18.9', d:'2026-11-30', items:['📶 電波がなくても遊べるようにしました（つながりにくい場所でもすぐ始まる・オフライン中のプレイ記録はつながったときに送る）']},
@@ -957,7 +959,7 @@ var KEY = 'kropki-save-v1';
 var S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
 if (!S || typeof S !== 'object') S = {};
-function defaultSet(){ return {theme:'light', err:1, same:1, autoMemo:1, timer:1, diff:1, helped:0, big:0, dotRev:1, calm:1, cat:1, bgm:2, vib:1, share:0}; }
+function defaultSet(){ return {theme:'light', err:1, same:1, autoMemo:1, timer:1, diff:1, helped:0, big:0, dotRev:1, calm:1, cat:1, bgm:2, bgmOld:0, vib:1, share:0}; }
 S.set = Object.assign(defaultSet(), S.set || {});
 S.prog = S.prog || {};
 if (!S.set.calm) { S.set.calm = 1; S.set.theme = 'light'; }
@@ -1037,7 +1039,7 @@ function renderSettings(){
         var v = b.dataset.v;
         if (k === 'share') { TKCS.setShare(v === '1', function(){ csSync(); save(); renderSettings(); }); return; }   // shared with every game; turning it on needs the agreement
         S.set[k] = (k === 'theme') ? v : Number(v);
-        save(); applyTheme(); renderSettings(); updateHelp(); if (k === 'bgm') bgmApply(); if (G) { if (k === 'dotRev') buildBoard(); layout(); render(); } updateTime();
+        save(); applyTheme(); renderSettings(); updateHelp(); if (k === 'bgm') bgmApply(); if (k === 'bgmOld') { if (AU.warm) AU.warm.frequency.value = S.set.bgmOld ? 20000 : 5000; if (AU.playing) { bgmStop(); bgmStart(); } } if (G) { if (k === 'dotRev') buildBoard(); layout(); render(); } updateTime();
       };
     });
   });
@@ -2088,12 +2090,33 @@ setInterval(function(){
 }, 1000);
 document.addEventListener('visibilitychange', function(){ lastTick = Date.now(); if (document.hidden) save(true); bgmVisibility(); });
 
-/* ---------- BGM: an original, slow music-box loop in F major (Web Audio, no files) ---------- */
-var AU = {ctx:null, out:null, echo:null, playing:false, step:0, loop:0, next:0, timer:null};
+/* ---------- BGM: an original, slow music-box loop in F major (Web Audio, no files) ----------
+   しゃろうさんリスペクト版: オルゴールのメロディは元のまま。和音を maj7・9th・13th に、8分は少し跳ねるノリに。
+   やわらかいエレピ、ガットギターのようなアルペジオ(2周目)、ブラシのような小さなビート、
+   古いテープのような音程のゆらぎ。12小節目は F#dim7 を通って Gm9 へ */
+var AU = {ctx:null, out:null, echo:null, playing:false, step:0, loop:0, next:0, timer:null, wow:null, warm:null};
 var BGM_VOL = [0, .5, .85, 1.25];
 var BGM_STEP = 60 / 66 / 2;   // eighth notes at 66 bpm
-// 16 bars: [root (MIDI), minor?]
-var BGM_CH = [[41,0],[45,1],[46,0],[48,0],[41,0],[38,1],[43,1],[48,0],[38,1],[45,1],[46,0],[41,0],[43,1],[48,0],[41,0],[41,0]];
+var BGM_SWING = .18;          // the off-beat eighths lean back a little
+// 16 bars: [[position, bass (MIDI), electric-piano voicing], ...]
+var BGM_CH = [
+  [[0,41,[57,60,64,67]]],                        // FM9
+  [[0,45,[60,64,67,71]]],                        // Am9
+  [[0,46,[57,60,62,65]]],                        // B♭M9
+  [[0,48,[58,62,65,67]]],                        // C9sus4
+  [[0,41,[57,60,64,67]]],                        // FM9
+  [[0,38,[53,57,60,64]]],                        // Dm9
+  [[0,43,[58,62,65,69]]],                        // Gm9
+  [[0,48,[58,62,65,67]],[4,45,[55,61,65,70]]],   // C9sus4 → A7(♭9,♭13)
+  [[0,38,[53,57,60,64]]],                        // Dm9
+  [[0,45,[55,60,64,71]]],                        // Am9
+  [[0,46,[57,60,62,65]]],                        // B♭M9
+  [[0,41,[57,60,64,67]],[4,42,[57,60,63,66]]],   // FM9 → F#dim7
+  [[0,43,[58,62,65,69]]],                        // Gm9
+  [[0,48,[58,62,64,69]]],                        // C13
+  [[0,41,[57,60,64,67]],[4,38,[53,57,60,64]]],   // FM9 → Dm9
+  [[0,48,[58,64,69]],[4,48,[58,65,67]]]          // C13 → C7sus4
+];
 var BGM_MEL = [
   [72,0,69,0,65,0,0,0],[69,0,72,0,76,0,74,0],[74,0,0,72,70,0,0,0],[72,0,67,0,0,0,0,0],
   [77,0,76,0,72,0,69,0],[74,0,0,0,69,0,0,0],[70,0,72,0,74,0,70,0],[72,0,0,0,0,0,0,0],
@@ -2105,10 +2128,14 @@ function auInit(){
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       var c = new C(); AU.ctx = c;
       AU.out = c.createGain(); AU.out.gain.value = BGM_VOL[S.set.bgm || 0];
-      var comp = c.createDynamicsCompressor(); AU.out.connect(comp); comp.connect(c.destination);
+      var warm = AU.warm = c.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = S.set.bgmOld ? 20000 : 5000; warm.Q.value = .3;
+      var comp = c.createDynamicsCompressor(); AU.out.connect(warm); warm.connect(comp); comp.connect(c.destination);
       var ei = c.createGain(), dl = c.createDelay(1.5), fb = c.createGain(), lp = c.createBiquadFilter(), wet = c.createGain();
       dl.delayTime.value = .45; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 1800; wet.gain.value = .45;
       ei.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(AU.out); AU.echo = ei;
+      // tape wow: two slow waves gently bend every note's pitch
+      AU.wow = c.createGain(); AU.wow.gain.value = 1;
+      [[.47, 7], [.17, 5]].forEach(function(p){ var o = c.createOscillator(), g = c.createGain(); o.frequency.value = p[0]; g.gain.value = p[1]; o.connect(g); g.connect(AU.wow); o.start(); });
     }
     if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(function(){});
   } catch (e) {}
@@ -2116,14 +2143,64 @@ function auInit(){
 function auNote(m, t, dur, o){
   var c = AU.ctx, osc = c.createOscillator(), g = c.createGain(), n = osc;
   osc.type = o.type || 'sine'; osc.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+  if (AU.wow && !S.set.bgmOld) AU.wow.connect(osc.detune);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.gain, t + (o.att || .01)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   if (o.lp) { var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; osc.connect(f); n = f; }
   n.connect(g); g.connect(AU.out);
   if (o.echo) { var e = c.createGain(); e.gain.value = o.echo; g.connect(e); e.connect(AU.echo); }
   osc.start(t); osc.stop(t + dur + .05);
 }
+// electric piano (FM): a soft bell-like attack that melts into a round tone
+function auEp(m, t, dur, gain){
+  var c = AU.ctx, f = 440 * Math.pow(2, (m - 69) / 12), car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain(), e = c.createGain();
+  car.frequency.value = f; mod.frequency.value = f; mg.gain.setValueAtTime(f * 1.1, t); mg.gain.exponentialRampToValueAtTime(f * .04, t + .7); mod.connect(mg); mg.connect(car.frequency);
+  if (AU.wow) AU.wow.connect(car.detune);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .012); g.gain.exponentialRampToValueAtTime(gain * .45, t + .45); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  car.connect(g); g.connect(AU.out); e.gain.value = .25; g.connect(e); e.connect(AU.echo);
+  car.start(t); mod.start(t); car.stop(t + dur + .05); mod.stop(t + dur + .05);
+}
+// nylon-string guitar: a plucked tone whose brightness falls away quickly
+function auNylon(m, t, gain){
+  var c = AU.ctx, f = 440 * Math.pow(2, (m - 69) / 12), o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'triangle'; o.frequency.value = f; if (AU.wow) AU.wow.connect(o.detune);
+  lp.type = 'lowpass'; lp.Q.value = 1.2; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + .35);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
+  o.connect(lp); lp.connect(g); g.connect(AU.out); o.start(t); o.stop(t + 1.55);
+}
+// a small brushed beat: muffled kick, a soft rim, a quiet hat
+function auNoise(t, dur, gain, type, freq, q){
+  var c = AU.ctx, n = Math.floor(c.sampleRate * (dur + .02)), b = AU.nb;
+  if (!b) { b = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.nb = b; }
+  var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(AU.out); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+}
+function auKick(t, v){ var c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(45, t + .25);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12 * v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g); g.connect(AU.out); o.start(t); o.stop(t + .3); }
+function bgmChord(bar, pos){ var c = BGM_CH[bar], r = c[0]; c.forEach(function(x){ if (x[0] <= pos) r = x; }); return r; }
 function bgmStep(i, t){
-  var bar = i >> 3, pos = i & 7, ch = BGM_CH[bar], root = ch[0], tri = ch[1] ? [0,3,7] : [0,4,7];
+  var bar = i >> 3, pos = i & 7, cur = bgmChord(bar, pos), v = cur[2], start = cur[0] === pos, odd = AU.loop % 2 === 1;
+  var tt = t + ((pos & 1) ? BGM_STEP * BGM_SWING : 0), intro = AU.loop === 0 && bar < 4;
+  var segEnd = 8; BGM_CH[bar].forEach(function(x){ if (x[0] > cur[0] && x[0] < segEnd) segEnd = x[0]; });
+  if (start) {
+    v.forEach(function(m, j){ auEp(m, tt + j * .02, BGM_STEP * (segEnd - pos) + .8, .017); });   // electric piano, gently rolled
+    auNote(cur[1], tt, BGM_STEP * Math.min(segEnd - pos, 4) * .95, {gain:.08, att:.03});         // bass
+  } else if (pos === 5 && segEnd === 8) auNote(cur[1] + 7, tt, BGM_STEP * 2, {gain:.04, att:.03});
+  if (!intro) {                                                                                 // the beat joins after the first four bars
+    if (pos === 0 || pos === 3) auKick(tt, pos ? .7 : 1);
+    if (pos === 2 || pos === 6) { auNoise(tt, .12, .035, 'bandpass', 1900, .8); auNote(52, tt, .08, {type:'triangle', gain:.02, att:.002}); }
+    auNoise(tt, .03, (pos & 1) ? .008 : .013, 'highpass', 7000);
+  }
+  if (!odd) {      // music-box melody
+    var m = BGM_MEL[bar][pos];
+    if (m) { auNote(m, tt, 1.6, {gain:.06, att:.005, echo:.45}); auNote(m + 12, tt, .7, {gain:.012, att:.005}); }
+  } else {         // second time round: a nylon-guitar arpeggio instead, to rest the ears
+    auNylon(v[[0,2,1,3,2,1,3,2][pos] % v.length] + 12, tt, pos === 0 ? .05 : .035);
+  }
+}
+// the original music (choosable in the settings): the music-box loop as it was before
+var BGM_CH0 = [[41,0],[45,1],[46,0],[48,0],[41,0],[38,1],[43,1],[48,0],[38,1],[45,1],[46,0],[41,0],[43,1],[48,0],[41,0],[41,0]];
+function bgmStepOld(i, t){
+  var bar = i >> 3, pos = i & 7, ch = BGM_CH0[bar], root = ch[0], tri = ch[1] ? [0,3,7] : [0,4,7];
   if (pos === 0) tri.forEach(function(x){ auNote(root + 24 + x, t, BGM_STEP*8 + .4, {type:'triangle', gain:.016, att:.8, lp:1200}); });   // soft pad
   if (pos === 0) auNote(root, t, BGM_STEP*3.6, {gain:.07, att:.03});        // bass
   if (pos === 4) auNote(root + 7, t, BGM_STEP*3, {gain:.045, att:.03});
@@ -2137,7 +2214,7 @@ function bgmStep(i, t){
 function bgmSched(){
   var c = AU.ctx; if (!c || !AU.playing) return;
   if (AU.next < c.currentTime - .1) AU.next = c.currentTime + .05;
-  while (AU.next < c.currentTime + .2) { bgmStep(AU.step, AU.next); AU.step = (AU.step + 1) % 128; if (AU.step === 0) AU.loop++; AU.next += BGM_STEP; }
+  while (AU.next < c.currentTime + .2) { (S.set.bgmOld ? bgmStepOld : bgmStep)(AU.step, AU.next); AU.step = (AU.step + 1) % 128; if (AU.step === 0) AU.loop++; AU.next += BGM_STEP; }
 }
 function bgmStart(){ auInit(); if (!AU.ctx || AU.playing) return; AU.playing = true; AU.step = 0; AU.loop = 0; AU.next = AU.ctx.currentTime + .15; AU.timer = setInterval(bgmSched, 25); }
 function bgmStop(){ AU.playing = false; clearInterval(AU.timer); }
