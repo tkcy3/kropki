@@ -43,6 +43,13 @@ button:active{transform:scale(.95)}
 .logo .dots i.b{background:#000}
 .homeTop{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;display:flex;gap:8px}
 .icoBtn{width:48px;height:48px;font-size:22px;display:flex;align-items:center;justify-content:center;padding:0}
+/* プレイ中のメニュー(LAPIS・PHOTON・Dungeon Chainと同じ形: タイル → 横長のホームへ → いちばん下に閉じる) */
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 4px 12px;min-height:88px;font-size:16px;font-weight:700}
+.mtile svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mtile.wide{grid-column:1/-1;flex-direction:row;min-height:56px;padding:12px;gap:10px}
+.mtile.wide svg{width:24px;height:24px}
 .portalBtn{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;width:auto;padding:0 14px;font-size:16px;font-weight:700;text-decoration:none;color:var(--fg);background:var(--panel);border:2px solid var(--btn);border-radius:12px}
 .homeBody{flex:3 1 auto;max-height:680px;min-height:0;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto;padding:0 18px 20px}
 .cont{width:100%;padding:14px;font-size:22px;font-weight:700;margin-bottom:16px;border-color:var(--num);background:var(--num);color:var(--numTx);display:flex;align-items:center;justify-content:center;gap:10px}
@@ -346,7 +353,8 @@ button.plain{padding:8px 12px;font-size:15px}
   <div class="bar">
     <button class="icoBtn" id="gBack" aria-label="戻る">◀</button>
     <div class="title"><span id="gTitle"></span><span class="tm" id="gTime"></span></div>
-    <button class="icoBtn" id="gHelp" aria-label="遊び方">?</button>
+    <button class="icoBtn hidden" id="gHelp" aria-label="遊び方">?</button>
+    <button class="icoBtn" id="gMenu" aria-label="メニュー">☰</button>
   </div>
   <div id="boardWrap"><div id="catStage"><div id="catBox"><div id="catBody"><div id="catSp"></div></div><span id="catFx"></span></div></div><div id="board"></div></div>
   <div class="dock">
@@ -462,6 +470,16 @@ button.plain{padding:8px 12px;font-size:15px}
 
 <div class="toast" id="toast"></div>
 <div id="achToast"></div>
+<div class="ov" id="menuOv"><div class="sheet">
+  <h2>☰ メニュー</h2>
+  <div class="mgrid c3">
+    <button class="mtile" id="mHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6v.5"/><path d="M12 17.1v.2"/></svg><span>遊び方</span></button>
+    <button class="mtile" id="mSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg><span>設定</span></button>
+    <button class="mtile" id="mAch"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/></svg><span>実績</span></button>
+    <button class="mtile wide" id="mHome"><svg viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-5.5h4V20"/></svg><span>ホームへ</span></button>
+  </div>
+  <button class="closeBtn" data-close>✕ 閉じる</button>
+</div></div>
 <div class="ov" id="achOv"><div class="sheet">
   <h2>🏆 実績</h2>
   <div id="achMeter"></div>
@@ -864,6 +882,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.18.15', d:'2026-12-07', items:['☰ パズル中の右上を「?」から☰に変えて、メニューを開けるようにしました（遊び方・設定・実績・ホームへ）。開いた画面を閉じるとメニューにもどります']},
   {v:'0.18.14', d:'2026-12-06', items:['🎧 BGMのビートで8分ごとに鳴っていた高い「チッ」という音をやめました(パチパチに聞こえていました)。ほかのノイズの音も、鳴りはじめをなめらかにしました']},
   {v:'0.18.13', d:'2026-12-06', items:['🎵 右上のボタンの並び（ホームとパズル中）に♪ボタンを置きました。1回押すとBGMだけ消え、もう1回で元の音量に戻ります（ポッドキャストなどを聞きながら遊ぶときに）']},
   {v:'0.18.12', d:'2026-12-06', items:['🎵 BGMを、しゃろうさんへのリスペクトをこめて作り直しました（オルゴールのメロディはそのまま）。やわらかいエレピの和音、ブラシのような小さなビート、2周目はガットギターのアルペジオ、古いテープのような音のゆらぎ','🎼 設定の「曲」で、元の曲にも切りかえられます']},
@@ -1006,10 +1025,12 @@ function fmt(t){ t = Math.floor(t); var h = Math.floor(t/3600), m = Math.floor(t
 var toastT;
 function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 1400); }
 function openOv(id){ $('toast').classList.remove('on'); $(id).classList.add('on'); }
-function closeOv(id){ $(id).classList.remove('on'); }
+function closeOv(id){ $(id).classList.remove('on'); if (MENU_RET === id) MENU_RET = null; }
+var MENU_RET = null;   // the sheet opened from the in-game menu: closing it by hand brings the menu back
+function closeOvBack(id){ var back = MENU_RET === id; closeOv(id); if (back) openOv('menuOv'); }
 Array.prototype.forEach.call(document.querySelectorAll('.ov'), function(ov){
-  ov.addEventListener('click', function(e){ if (e.target === ov && ov.id !== 'clearOv') closeOv(ov.id); });
-  Array.prototype.forEach.call(ov.querySelectorAll('[data-close]'), function(b){ b.onclick = function(){ closeOv(ov.id); }; });
+  ov.addEventListener('click', function(e){ if (e.target === ov && ov.id !== 'clearOv') closeOvBack(ov.id); });
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-close]'), function(b){ b.onclick = function(){ closeOvBack(ov.id); }; });
 });
 var cfCb = null;
 /* shrink a one-line label until it fits its button (keeps the side padding) */
@@ -1931,6 +1952,13 @@ $('cNext').onclick = function(){
 $('cHome').onclick = function(){ closeOv('clearOv'); TUT = null; goHome(); };
 function goHome(){ TUT = null; HINT = null; COPY = null; clearMark(); clearMsg(); save(true); G && cellEls.forEach(function(el){ el._keep = ''; }); renderHome(); show('home'); }
 $('gBack').onclick = function(){ if (TUT) exitTut(); else goHome(); };
+/* ---------- in-game menu ---------- */
+function fromMenu(id, open){ closeOv('menuOv'); open(); MENU_RET = id; }
+$('gMenu').onclick = function(){ MENU_RET = null; openOv('menuOv'); };
+$('mHelp').onclick = function(){ fromMenu('helpOv', openHelp); };
+$('mSet').onclick = function(){ fromMenu('setOv', function(){ renderSettings(); refreshA2H(); openOv('setOv'); }); };
+$('mAch').onclick = function(){ fromMenu('achOv', openAch); };
+$('mHome').onclick = function(){ closeOv('menuOv'); if (TUT) exitTut(); else goHome(); };
 
 /* ---------- the cat (lives in the empty band above the board) ----------
    Tamagotchi-like: frame flips and pixel-step moves only. Never jumps. */
