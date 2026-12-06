@@ -864,6 +864,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.18.14', d:'2026-12-06', items:['🎧 BGMのビートで8分ごとに鳴っていた高い「チッ」という音をやめました(パチパチに聞こえていました)。ほかのノイズの音も、鳴りはじめをなめらかにしました']},
   {v:'0.18.13', d:'2026-12-06', items:['🎵 右上のボタンの並び（ホームとパズル中）に♪ボタンを置きました。1回押すとBGMだけ消え、もう1回で元の音量に戻ります（ポッドキャストなどを聞きながら遊ぶときに）']},
   {v:'0.18.12', d:'2026-12-06', items:['🎵 BGMを、しゃろうさんへのリスペクトをこめて作り直しました（オルゴールのメロディはそのまま）。やわらかいエレピの和音、ブラシのような小さなビート、2周目はガットギターのアルペジオ、古いテープのような音のゆらぎ','🎼 設定の「曲」で、元の曲にも切りかえられます']},
   {v:'0.18.11', d:'2026-11-30', items:['📐 縦が短い画面でも、ホーム画面の 8×8・9×9 まで全部見えるようにしました']},
@@ -2174,7 +2175,7 @@ function auNoise(t, dur, gain, type, freq, q){
   var c = AU.ctx, n = Math.floor(c.sampleRate * (dur + .02)), b = AU.nb;
   if (!b) { b = c.createBuffer(1, c.sampleRate, c.sampleRate); var d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.nb = b; }
   var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
-  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(AU.out); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);   // 立ち上がりを4msなめらかに(プチッとならないように) s.connect(f); f.connect(g); g.connect(AU.out); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
 }
 function auKick(t, v){ var c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(45, t + .25);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12 * v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g); g.connect(AU.out); o.start(t); o.stop(t + .3); }
@@ -2190,7 +2191,7 @@ function bgmStep(i, t){
   if (!intro) {                                                                                 // the beat joins after the first four bars
     if (pos === 0 || pos === 3) auKick(tt, pos ? .7 : 1);
     if (pos === 2 || pos === 6) { auNoise(tt, .12, .035, 'bandpass', 1900, .8); auNote(52, tt, .08, {type:'triangle', gain:.02, att:.002}); }
-    auNoise(tt, .03, (pos & 1) ? .008 : .013, 'highpass', 7000);
+    // 8分ごとの高い「チッ」はパチパチに聞こえるのでやめた(v0.18.14)
   }
   if (!odd) {      // music-box melody
     var m = BGM_MEL[bar][pos];
