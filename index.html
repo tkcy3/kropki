@@ -882,6 +882,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.18.17', d:'2026-12-07', items:['🎵 しゃろう風のBGMの2周目で、ギターのアルペジオの入りが少し遅れて聞こえていたのを直しました。8分の裏拍をはずませるのをやめて、まっすぐ刻みます']},
   {v:'0.18.16', d:'2026-12-07', items:['🎵 しゃろう風のBGMで、オルゴールの山びこが跳ねたビートと少しずれて聞こえていたのを直しました。山びこが裏拍にぴったり返ってきます']},
   {v:'0.18.15', d:'2026-12-07', items:['☰ パズル中の右上を「?」から☰に変えて、メニューを開けるようにしました（遊び方・設定・実績・ホームへ）。開いた画面を閉じるとメニューにもどります']},
   {v:'0.18.14', d:'2026-12-06', items:['🎧 BGMのビートで8分ごとに鳴っていた高い「チッ」という音をやめました(パチパチに聞こえていました)。ほかのノイズの音も、鳴りはじめをなめらかにしました']},
@@ -2124,13 +2125,13 @@ setInterval(function(){
 document.addEventListener('visibilitychange', function(){ lastTick = Date.now(); if (document.hidden) save(true); bgmVisibility(); });
 
 /* ---------- BGM: an original, slow music-box loop in F major (Web Audio, no files) ----------
-   しゃろうさんリスペクト版: オルゴールのメロディは元のまま。和音を maj7・9th・13th に、8分は少し跳ねるノリに。
+   しゃろうさんリスペクト版: オルゴールのメロディは元のまま。和音を maj7・9th・13th に。8分は跳ねさせず、まっすぐ刻む。
    やわらかいエレピ、ガットギターのようなアルペジオ(2周目)、ブラシのような小さなビート、
    古いテープのような音程のゆらぎ。12小節目は F#dim7 を通って Gm9 へ */
 var AU = {ctx:null, out:null, echo:null, playing:false, step:0, loop:0, next:0, timer:null, wow:null, warm:null};
 var BGM_VOL = [0, .5, .85, 1.25];
 var BGM_STEP = 60 / 66 / 2;   // eighth notes at 66 bpm
-var BGM_SWING = .18;          // the off-beat eighths lean back a little
+var BGM_SWING = 0;            // 跳ねさせない(v0.18.17。裏拍が遅れて、2周目のギターのアルペジオの入りがずれて聞こえた)
 // 16 bars: [[position, bass (MIDI), electric-piano voicing], ...]
 var BGM_CH = [
   [[0,41,[57,60,64,67]]],                        // FM9
@@ -2173,7 +2174,7 @@ function auInit(){
     if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(function(){});
   } catch (e) {}
 }
-// やまびこの間隔: しゃろう風は跳ねた裏拍にぴったり返す(v0.18.16。0.45秒のままだと、跳ねたビートとずれて聞こえた)。元の曲はそのまま
+// やまびこの間隔: しゃろう風は曲の8分にぴったり返す。元の曲はそのまま
 function bgmEcho(){ return S.set.bgmOld ? .45 : BGM_STEP * (1 + BGM_SWING); }
 function auNote(m, t, dur, o){
   var c = AU.ctx, osc = c.createOscillator(), g = c.createGain(), n = osc;
