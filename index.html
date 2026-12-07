@@ -882,6 +882,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.18.16', d:'2026-12-07', items:['🎵 しゃろう風のBGMで、オルゴールの山びこが跳ねたビートと少しずれて聞こえていたのを直しました。山びこが裏拍にぴったり返ってきます']},
   {v:'0.18.15', d:'2026-12-07', items:['☰ パズル中の右上を「?」から☰に変えて、メニューを開けるようにしました（遊び方・設定・実績・ホームへ）。開いた画面を閉じるとメニューにもどります']},
   {v:'0.18.14', d:'2026-12-06', items:['🎧 BGMのビートで8分ごとに鳴っていた高い「チッ」という音をやめました(パチパチに聞こえていました)。ほかのノイズの音も、鳴りはじめをなめらかにしました']},
   {v:'0.18.13', d:'2026-12-06', items:['🎵 右上のボタンの並び（ホームとパズル中）に♪ボタンを置きました。1回押すとBGMだけ消え、もう1回で元の音量に戻ります（ポッドキャストなどを聞きながら遊ぶときに）']},
@@ -1063,7 +1064,7 @@ function renderSettings(){
         var v = b.dataset.v;
         if (k === 'share') { TKCS.setShare(v === '1', function(){ csSync(); save(); renderSettings(); }); return; }   // shared with every game; turning it on needs the agreement
         S.set[k] = (k === 'theme') ? v : Number(v);
-        save(); applyTheme(); renderSettings(); updateHelp(); if (k === 'bgm') bgmApply(); if (k === 'bgmOld') { if (AU.warm) AU.warm.frequency.value = S.set.bgmOld ? 20000 : 5000; if (AU.playing) { bgmStop(); bgmStart(); } } if (G) { if (k === 'dotRev') buildBoard(); layout(); render(); } updateTime();
+        save(); applyTheme(); renderSettings(); updateHelp(); if (k === 'bgm') bgmApply(); if (k === 'bgmOld') { if (AU.warm) AU.warm.frequency.value = S.set.bgmOld ? 20000 : 5000; if (AU.dl) AU.dl.delayTime.value = bgmEcho(); if (AU.playing) { bgmStop(); bgmStart(); } } if (G) { if (k === 'dotRev') buildBoard(); layout(); render(); } updateTime();
       };
     });
   });
@@ -2163,7 +2164,7 @@ function auInit(){
       var warm = AU.warm = c.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = S.set.bgmOld ? 20000 : 5000; warm.Q.value = .3;
       var comp = c.createDynamicsCompressor(); AU.out.connect(warm); warm.connect(comp); comp.connect(c.destination);
       var ei = c.createGain(), dl = c.createDelay(1.5), fb = c.createGain(), lp = c.createBiquadFilter(), wet = c.createGain();
-      dl.delayTime.value = .45; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 1800; wet.gain.value = .45;
+      AU.dl = dl; dl.delayTime.value = bgmEcho(); fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 1800; wet.gain.value = .45;
       ei.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(AU.out); AU.echo = ei;
       // tape wow: two slow waves gently bend every note's pitch
       AU.wow = c.createGain(); AU.wow.gain.value = 1;
@@ -2172,6 +2173,8 @@ function auInit(){
     if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(function(){});
   } catch (e) {}
 }
+// やまびこの間隔: しゃろう風は跳ねた裏拍にぴったり返す(v0.18.16。0.45秒のままだと、跳ねたビートとずれて聞こえた)。元の曲はそのまま
+function bgmEcho(){ return S.set.bgmOld ? .45 : BGM_STEP * (1 + BGM_SWING); }
 function auNote(m, t, dur, o){
   var c = AU.ctx, osc = c.createOscillator(), g = c.createGain(), n = osc;
   osc.type = o.type || 'sine'; osc.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
