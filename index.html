@@ -381,7 +381,6 @@ button.plain{padding:8px 12px;font-size:15px}
   <div class="row">メモ自動消去<div class="seg" data-k="autoMemo"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">数字の大きさ<div class="seg" data-k="big"><button data-v="0">大</button><button data-v="1">特大</button></div></div>
   <div class="row">BGM<div class="seg" data-k="bgm"><button data-v="2">ON</button><button data-v="0">OFF</button></div></div>
-  <div class="row">曲<div class="seg" data-k="bgmOld"><button data-v="0">しゃろう風</button><button data-v="1">元の曲</button></div></div>
   <div class="row">振動<div class="seg" data-k="vib"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">ねこ<div class="seg" data-k="cat"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">タイマー<div class="seg" data-k="timer"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
@@ -903,6 +902,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.18.21', d:'2026-12-13', items:['🎼 設定の「曲」（しゃろう風／元の曲）をなくしました。曲はしゃろう風に決めました']},
   {v:'0.18.20', d:'2026-12-13', items:['🎵 BGMの「小・中・大」をなくして、ON／OFFだけにしました（音量はこれまでの「中」。いま小や大にしていた人も「中」で鳴ります）']},
   {v:'0.18.19', d:'2026-12-13', items:['🔊 BGMの「小」と「大」の大きさを、ほかのゲームとそろえました（小＝中の半分、大＝中の約1.4倍）']},
   {v:'0.18.18', d:'2026-12-13', items:['🔊 全体の音（BGMと効果音）を大きくしました。ふつうのスマホゲームと同じくらいの大きさになります（BGMと効果音のバランスはそのまま。音割れしないよう上限をおさえています）']},
@@ -1009,7 +1009,8 @@ try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
 if (!S || typeof S !== 'object') S = {};
 function defaultSet(){ return {theme:'light', err:1, same:1, autoMemo:1, timer:1, diff:1, helped:0, big:0, dotRev:1, calm:1, cat:1, bgm:2, bgmOld:0, vib:1, share:0}; }
 S.set = Object.assign(defaultSet(), S.set || {});
-if (S.set.bgm) S.set.bgm = 2;   // BGMは ON/OFF だけ(2026-12-13 小・大をなくした)
+if (S.set.bgm) S.set.bgm = 2;
+S.set.bgmOld = 0;   // 曲はしゃろう風に固定(2026-12-13 曲の切りかえをなくした)   // BGMは ON/OFF だけ(2026-12-13 小・大をなくした)
 S.prog = S.prog || {};
 if (!S.set.calm) { S.set.calm = 1; S.set.theme = 'light'; }
 S.games = S.games || {};
