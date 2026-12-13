@@ -903,6 +903,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.18.19', d:'2026-12-13', items:['🔊 BGMの「小」と「大」の大きさを、ほかのゲームとそろえました（小＝中の半分、大＝中の約1.4倍）']},
   {v:'0.18.18', d:'2026-12-13', items:['🔊 全体の音（BGMと効果音）を大きくしました。ふつうのスマホゲームと同じくらいの大きさになります（BGMと効果音のバランスはそのまま。音割れしないよう上限をおさえています）']},
   {v:'0.18.17', d:'2026-12-07', items:['🎵 しゃろう風のBGMの2周目で、ギターのアルペジオの入りが少し遅れて聞こえていたのを直しました。8分の裏拍をはずませるのをやめて、まっすぐ刻みます']},
   {v:'0.18.16', d:'2026-12-07', items:['🎵 しゃろう風のBGMで、オルゴールの山びこが跳ねたビートと少しずれて聞こえていたのを直しました。山びこが裏拍にぴったり返ってきます']},
@@ -2151,7 +2152,7 @@ document.addEventListener('visibilitychange', function(){ lastTick = Date.now();
    やわらかいエレピ、ガットギターのようなアルペジオ(2周目)、ブラシのような小さなビート、
    古いテープのような音程のゆらぎ。12小節目は F#dim7 を通って Gm9 へ */
 var AU = {ctx:null, out:null, echo:null, playing:false, step:0, loop:0, next:0, timer:null, wow:null, warm:null};
-var BGM_VOL = [0, .5, .85, 1.25];
+var BGM_VOL = [0, .425, .85, 1.2];
 var BGM_STEP = 60 / 66 / 2;   // eighth notes at 66 bpm
 var BGM_SWING = 0;            // 跳ねさせない(v0.18.17。裏拍が遅れて、2周目のギターのアルペジオの入りがずれて聞こえた)
 // 16 bars: [[position, bass (MIDI), electric-piano voicing], ...]
