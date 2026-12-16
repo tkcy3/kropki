@@ -932,6 +932,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.19.2', d:'2026-12-17', items:['📝 送るプレイ記録に、遊んだバージョンを入れました（解いている途中で更新されたときも分かるように）']},
   {v:'0.19.1', d:'2026-12-14', items:['🕰️ 上の時計が、スマホの時刻やカメラの表示に重なって切れていたのを直しました']},
   {v:'0.19.0', d:'2026-12-14', items:['🕰️ 画面のいちばん上に時計と電池の残りを出しました（設定でON／OFF）']},
   {v:'0.18.21', d:'2026-12-13', items:['🎼 設定の「曲」（しゃろう風／元の曲）をなくしました。曲はしゃろう風に決めました']},
@@ -1380,6 +1381,8 @@ function startGame(nn, d, lv){
 }
 function loadGame(g){
   catPoke('reset');
+  /* 遊んだバージョン：途中で更新されたら足していく（2026-12-17 山浦さん） */
+  if (!g.done) { if (!g.vh) g.vh = []; if (g.vh[g.vh.length-1] !== VERSION) g.vh.push(VERSION); }
   G = g; n = g.n; N = n*n; HINT = null; CHK = null; COPY = null; if (!g.redo) g.redo = []; clearMark(); clearMsg();
   ctx = KCORE.makeCtx(n, {h:g.p.h, v:g.p.v});
   adj = []; for (var i = 0; i < N; i++) adj.push([]);
@@ -1879,7 +1882,7 @@ function shareClear(t, replay){
   if (!TKCS.on() || !G || G.tut) return;
   try {
     var und = 0; for (var k in S.prog) und += S.prog[k].cnt || 0;
-    var d = {v:VERSION, id:devId(), ev:'clear', size:n, diff:DIFF[G.diff], lv:G.level, sec:t, chk:G.chk || 0, replay:replay ? 1 : 0, clears:und, app:isApp() ? 1 : 0};
+    var d = {v:VERSION, vh:(G.vh || []).join('>'), id:devId(), ev:'clear', size:n, diff:DIFF[G.diff], lv:G.level, sec:t, chk:G.chk || 0, replay:replay ? 1 : 0, clears:und, app:isApp() ? 1 : 0};
     var body = new URLSearchParams(); body.append(SHARE_ENTRY, JSON.stringify(d));
     TKCS.post(SHARE_URL, body);   // offline: kept on the phone and sent when the connection is back
   } catch(e) {}
