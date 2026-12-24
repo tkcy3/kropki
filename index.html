@@ -536,6 +536,18 @@ html.clk #achToast{top:calc(env(safe-area-inset-top) + 30px)}
   };
   AudioNode.prototype.__tkBoost = 1;
 })();
+/* iPhone・iPad でも音が出るようにする（全ゲーム共通 2026-12-25）。
+   iPhone は「指を離したとき」（touchend・click）にしか音を出す許可をくれない。ゲームは指を置いたとき（pointerdown）に音を始めるので、
+   作られた音の出口（AudioContext）を覚えておき、指を離したときに止まったままなら動かし直す。Android・パソコンでは何も変わらない */
+(function(){
+  var C = window.AudioContext || window.webkitAudioContext; if (!C || window.__tkUnlock) return; window.__tkUnlock = 1;
+  var L = [];
+  function W(o){ var c = o === undefined ? new C() : new C(o); L.push(c); return c; }
+  W.prototype = C.prototype;
+  window.AudioContext = W; if (window.webkitAudioContext) window.webkitAudioContext = W;
+  function go(){ if (document.hidden) return; for (var i = 0; i < L.length; i++){ var s = L[i].state; if (s !== 'running' && s !== 'closed'){ try { var p = L[i].resume(); if (p && p.catch) p.catch(function(){}); } catch(e){} } } }
+  ['touchend', 'click', 'keydown'].forEach(function(k){ document.addEventListener(k, go, true); });
+})();
 </script>
 <script>
 /*TKCS-BEGIN*/
@@ -932,6 +944,7 @@ function a2hIos(sep,pa){var u=navigator.userAgent,pad=/iPad/.test(u)||(navigator
   else{c=[s,h];n='Safariの下の ⬆️ から';}
   return '<div class="a2h"><b>'+c.join('</b>'+sep+'<b>')+'</b></div><p'+pa+'>'+n+'</p>';}
 var CHANGELOG = [
+  {v:'0.19.3', d:'2026-12-25', items:['🔊 iPhone・iPadで音が出なかったのを直しました']},
   {v:'0.19.2', d:'2026-12-17', items:['📝 送るプレイ記録に、遊んだバージョンを入れました（解いている途中で更新されたときも分かるように）']},
   {v:'0.19.1', d:'2026-12-14', items:['🕰️ 上の時計が、スマホの時刻やカメラの表示に重なって切れていたのを直しました']},
   {v:'0.19.0', d:'2026-12-14', items:['🕰️ 画面のいちばん上に時計と電池の残りを出しました（設定でON／OFF）']},
