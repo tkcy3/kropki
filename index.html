@@ -408,7 +408,7 @@ html.clk #achToast{top:calc(env(safe-area-inset-top) + 30px)}
   <h2>⚙ 設定</h2>
   <div class="row">画面<div class="seg" data-k="theme"><button data-v="light">明るい</button><button data-v="dark">暗い</button></div></div>
   <div class="row">🌐 言語<div class="seg" data-k="lang"><button data-v="auto">自動</button><button data-v="ja" lang="ja">日本語</button><button data-v="en">English</button></div></div>
-  <div class="row">点の意味<div class="seg" data-k="dotRev"><button data-v="1">黒＝差1</button><button data-v="0">黒＝2倍</button></div></div>
+  <div class="row">点の意味<div class="seg" data-k="dotRev"><button data-v="0">黒＝2倍</button><button data-v="1">黒＝差1</button></div></div>
   <div class="row">ミス表示<div class="seg" data-k="err"><button data-v="0">なし</button><button data-v="1">ルール</button><button data-v="2">答え</button></div></div>
   <div class="row">同じ数字を強調<div class="seg" data-k="same"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">メモ自動消去<div class="seg" data-k="autoMemo"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
@@ -1300,6 +1300,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.20.1', d:'2026-12-26', items:['⚫ 点の意味を、一般的なクロプキと同じ「白丸＝差1・黒丸＝2倍」にしました。これまでと逆になります（設定の「点の意味」で前の形にも戻せます）'],
+    en:['⚫ The dots now follow standard Kropki rules: white = differ by 1, black = double. This is the reverse of before (you can switch back under “Black dot” in Settings)']},
   {v:'0.20.0', d:'2026-12-26', items:['🌐 英語でも遊べるようになりました。スマホの言語に合わせて日本語か英語で表示します（設定の「言語」で変えることもできます）','📝 プレイ記録に、表示している言語を加えました'],
     en:['🌐 KROPKI is now in English! It follows your device’s language, and you can change it under Language in Settings']},
   {v:'0.19.8', d:'2026-12-26', items:['📝 プレイ記録の送信の説明を短くまとめ、送らないものをいちばん上に書きました。これからは、細かい項目が変わっても聞き直しません（同意していた方には、今回だけもう一度確認します）']},
@@ -1417,7 +1419,10 @@ var KEY = 'kropki-save-v1';
 var S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
 if (!S || typeof S !== 'object') S = {};
-function defaultSet(){ return {theme:'light', err:1, same:1, autoMemo:1, timer:1, diff:1, helped:0, big:0, dotRev:1, calm:1, cat:1, bgm:2, bgmOld:0, vib:1, share:0}; }
+function defaultSet(){ return {theme:'light', err:1, same:1, autoMemo:1, timer:1, diff:1, helped:0, big:0, dotRev:0, dotStd:1, calm:1, cat:1, bgm:2, bgmOld:0, vib:1, share:0}; }
+/* 点の意味は、一般的なクロプキ（白＝差1・黒＝2倍、dotRev:0）が初期設定（2026-12-26〜。それまでは逆の dotRev:1）。
+   前の設定が残っている端末も1回だけ切りかえる（dotStd が印。そのあと設定で変えたものは変えない） */
+if (S.set && !S.set.dotStd) { S.set.dotRev = 0; S.set.dotStd = 1; }
 S.set = Object.assign(defaultSet(), S.set || {});
 if (S.set.bgm) S.set.bgm = 2;
 S.set.bgmOld = 0;   // 曲はしゃろう風に固定(2026-12-13 曲の切りかえをなくした)   // BGMは ON/OFF だけ(2026-12-13 小・大をなくした)
