@@ -48,6 +48,7 @@ button:active{transform:scale(.95)}
 .mgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 4px 12px;min-height:88px;font-size:16px;font-weight:700}
 .mtile svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[lang=en] .mtile:not(.wide) span{font-size:min(15px,3.7vw)}   /* Achievements が枠に収まるように */
 .mtile.wide{grid-column:1/-1;flex-direction:row;min-height:56px;padding:12px;gap:10px}
 .mtile.wide svg{width:24px;height:24px}
 .portalBtn{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;width:auto;padding:0 14px;font-size:16px;font-weight:700;text-decoration:none;color:var(--fg);background:var(--panel);border:2px solid var(--btn);border-radius:12px}
@@ -171,6 +172,8 @@ button:active{transform:scale(.95)}
 .row{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid rgba(128,128,128,.25);font-size:18px;gap:10px}
 .seg{display:flex;gap:6px}
 .seg button{padding:8px 10px;font-size:15px;border-color:var(--muted);color:var(--muted)}
+.seg[data-k="lang"] button{padding:8px;white-space:nowrap}
+@media (max-width:340px){.seg[data-k="lang"]{gap:4px}.seg[data-k="lang"] button{padding:8px 5px}}
 .seg button.on{border-color:var(--accent);color:var(--accent)}
 .cs{font-size:15.5px;line-height:1.65}
 .cs p{margin:0 0 6px}
@@ -392,7 +395,7 @@ html.clk #achToast{top:calc(env(safe-area-inset-top) + 30px)}
     <button id="tReset"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4.2h4.2"/></svg><small>リセット</small></button>
     <button id="tHint"><svg viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.2h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span id="chkN"></span><small>チェック</small></button>
     <button id="tErase"><svg viewBox="0 0 24 24"><path d="M4 15.2l9.2-9.2a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L12 19H7.8z"/><path d="M8.6 10.6l5.8 5.8"/><path d="M12 19h8"/></svg><small>消す</small></button>
-    <button id="tUndo"><svg viewBox="0 0 24 24"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10.5a5 5 0 0 1 0 10H11"/></svg><small>戻る</small></button>
+    <button id="tUndo"><svg viewBox="0 0 24 24"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10.5a5 5 0 0 1 0 10H11"/></svg><small data-t="戻る##undo">戻る</small></button>
     <button id="tRedo"><svg viewBox="0 0 24 24"><g transform="matrix(-1 0 0 1 24 0)"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10.5a5 5 0 0 1 0 10H11"/></g></svg><small>進む</small></button>
   </div>
   </div>
@@ -404,6 +407,7 @@ html.clk #achToast{top:calc(env(safe-area-inset-top) + 30px)}
 <div class="ov" id="setOv"><div class="sheet">
   <h2>⚙ 設定</h2>
   <div class="row">画面<div class="seg" data-k="theme"><button data-v="light">明るい</button><button data-v="dark">暗い</button></div></div>
+  <div class="row">🌐 言語<div class="seg" data-k="lang"><button data-v="auto">自動</button><button data-v="ja" lang="ja">日本語</button><button data-v="en">English</button></div></div>
   <div class="row">点の意味<div class="seg" data-k="dotRev"><button data-v="1">黒＝差1</button><button data-v="0">黒＝2倍</button></div></div>
   <div class="row">ミス表示<div class="seg" data-k="err"><button data-v="0">なし</button><button data-v="1">ルール</button><button data-v="2">答え</button></div></div>
   <div class="row">同じ数字を強調<div class="seg" data-k="same"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
@@ -414,7 +418,7 @@ html.clk #achToast{top:calc(env(safe-area-inset-top) + 30px)}
   <div class="row">時計<div class="seg" data-k="clock"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">ねこ<div class="seg" data-k="cat"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">タイマー<div class="seg" data-k="timer"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
-  <div class="row"><span>プレイ記録を送る<br><button class="plain" id="csInfo" style="font-size:14px;padding:2px 0">送信内容について ›</button></span><div class="seg" data-k="share"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="row" id="shareRow"><span>プレイ記録を送る<br><button class="plain" id="csInfo" style="font-size:14px;padding:2px 0">送信内容について ›</button></span><div class="seg" data-k="share"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
   <div class="row">記録<span id="statLine" style="font-size:15px;color:var(--muted)"></span></div>
   <button class="row rowBtn" id="stVer"><span>📋 更新内容<span class="newb" id="stVerNew">NEW</span></span><span class="rs">v<span id="stVerNo"></span> ›</span></button>
   <div class="row" id="a2hRow">ホーム画面に追加<button class="plain" id="a2hSet">📲 追加 ›</button></div>
@@ -552,6 +556,49 @@ html.clk #achToast{top:calc(env(safe-area-inset-top) + 30px)}
 })();
 </script>
 <script>
+/*TKL-BEGIN*/
+/* ===== 表示する言語（全ゲーム共通。どのゲームにも同じものを入れる） =====
+   - 端末の言語（navigator.languages）を前から見て、最初に見つかった対応言語。どれもなければ英語
+   - 設定で変えたときだけ tkcy3_lang に覚える（全ゲームで共通）。変えたらページを開き直す
+   - 日本語の文がそのまま鍵。TKL.t('クリア {0} 回', n) のように書き、{0}{1}… に数字などを差し込む
+   - 同じ日本語で訳し分けたいときは「戻る##undo」のように ## のうしろに印を付ける（画面には出ない）
+   - 画面に直接書いた文（HTML）は TKL.dom(要素) がまとめて置きかえる。訳し分けは data-t="戻る##undo"
+   - TKL.home：自分の公開ページ（github.io）で開いているか。itch.io などでは一覧へ戻る・インストール・記録の送信を出さない */
+var TKL = (function(){
+  var KEY = 'tkcy3_lang', ALL = ['ja', 'en'], D = {};
+  function pref(){ try { var v = localStorage.getItem(KEY); return ALL.indexOf(v) >= 0 ? v : 'auto'; } catch(e) { return 'auto'; } }
+  function pick(){
+    var p = pref(), a = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    if (p !== 'auto') return p;
+    for (var i = 0; i < a.length; i++) { var c = String(a[i]).toLowerCase().split('-')[0]; if (ALL.indexOf(c) >= 0) return c; }
+    return 'en';
+  }
+  var lang = pick(); document.documentElement.lang = lang;
+  function add(l, o){ var d = D[l] || (D[l] = {}); for (var k in o) d[k] = o[k]; }
+  function t(s){
+    var a = arguments, r = lang === 'ja' ? s : D[lang] && D[lang][s];
+    if (r === undefined) { r = s; try { console.warn('TKL: 訳がありません', s); } catch(e) {} }
+    return r.replace(/##\w+$/, '').replace(/\{(\d)\}/g, function(m, i){ var v = a[+i + 1]; return v === undefined ? m : v; });
+  }
+  var JA = /[ぁ-んァ-ヶ一-龠]/;
+  function dom(root){
+    if (lang === 'ja') return;
+    var w = document.createTreeWalker(root, 4), n, l = [];
+    while ((n = w.nextNode())) l.push(n);
+    l.forEach(function(x){
+      var p = x.parentNode; if (/^(SCRIPT|STYLE)$/.test(p.nodeName) || p.hasAttribute('lang') || !JA.test(x.data)) return;
+      var s = x.data.trim(); x.data = x.data.replace(s, function(){ return t(p.getAttribute('data-t') || s); });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[aria-label],[alt],[title],[placeholder]'), function(e){
+      ['aria-label', 'alt', 'title', 'placeholder'].forEach(function(k){ var v = e.getAttribute(k); if (v && JA.test(v)) e.setAttribute(k, t(v)); });
+    });
+  }
+  function set(v){ try { if (ALL.indexOf(v) >= 0) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); sessionStorage.setItem('tkcy3_langsw', '1'); } catch(e) {} location.reload(); }
+  /* 言語を変えて開き直した直後か（そのときはインストールの案内を出し直さない）。1回読むと消える */
+  function switched(){ try { var v = sessionStorage.getItem('tkcy3_langsw'); sessionStorage.removeItem('tkcy3_langsw'); return !!v; } catch(e) { return false; } }
+  return {lang:lang, pref:pref, set:set, switched:switched, add:add, t:t, dom:dom, home:/(^|\.)github\.io$/.test(location.hostname)};
+})();
+/*TKL-END*/
 /*TKCS-BEGIN*/
 /* ===== プレイ記録の送信の同意（tkcy3.github.io の全ゲーム共通。どのゲームにも同じものが入っています） =====
    - 答えは1つだけ保存し、ポータルとすべてのゲームで共有する（どこで答えても全部に反映）
@@ -564,13 +611,14 @@ html.clk #achToast{top:calc(env(safe-area-inset-top) + 30px)}
      遊んだ時刻は qt に入る（フォームの受信時刻は「送れた時刻」になるため）。同意をやめた人の、ためていた記録は捨てる */
 var TKCS = (function(){
   var KEY = 'tkcy3_consent_v1', SHARE = 'tkcy3_share', CS_VER = 7;
+  var OFF = !/(^|\.)github\.io$/.test(location.hostname);   // 自分の公開ページ以外（itch.io など）では、聞かない・送らない
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
   function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
   function rec(){ try { return JSON.parse(lsGet(KEY) || 'null'); } catch(e) { return null; } }
   function write(ok){ lsSet(KEY, JSON.stringify({v:CS_VER, ok:ok ? 1 : 0, at:Date.now()})); lsSet(SHARE, ok ? '1' : '0'); }
   function agreed(){ var c = rec(); return !!(c && c.ok && (c.v || 1) >= CS_VER); }
-  function needAsk(){ var c = rec(); return !c || (c.ok && (c.v || 1) < CS_VER); }
-  function on(){ return agreed() && lsGet(SHARE) !== '0'; }
+  function needAsk(){ var c = rec(); return !OFF && (!c || (c.ok && (c.v || 1) < CS_VER)); }
+  function on(){ return !OFF && agreed() && lsGet(SHARE) !== '0'; }
   /* ---- the few lines about the agreement itself, kept on the game portal's sheet ---- */
   var META_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSenbltEWiWROUqsu99Ciqdh7uCLVHBIC84yF_Ad0k8K8kuF9g/formResponse', META_ENTRY = 'entry.20824307';
   function appName(){ var m = location.pathname.match(/^\/([^\/]+)\//); return m ? m[1] : 'portal'; }
@@ -598,12 +646,13 @@ var TKCS = (function(){
   }
   /* post(url, body): a game's play record. always: true for the few lines about the agreement itself */
   function post(url, body, always){
+    if (OFF) return;
     var b = String(body);
     if (navigator.onLine === false) { var q = qGet(); q.push({u:url, b:stamp(b), a:always ? 1 : 0}); qSet(q); return; }
     rawSend(url, b);
   }
   function flush(){
-    if (navigator.onLine === false) return;
+    if (OFF || navigator.onLine === false) return;
     var q = qGet(); if (!q.length) return; lsSet(QK, '[]');
     q.forEach(function(x){ if (x.a || on()) rawSend(x.u, noText(x.b)); });   // records of someone who has since said no are dropped
   }
@@ -648,6 +697,32 @@ var TKCS = (function(){
     + '#tkcsOv .tk2{display:none}#tkcsOv .more .tk1{display:none}#tkcsOv .more .tk2{display:block}'
     + '#tkcsOv .more .tf{border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -8px 14px -10px rgba(0,0,0,.35);padding-top:10px}'
     + '@media (prefers-color-scheme:dark){#tkcsOv .tkcs{background:#2f3338;color:#eceae5}#tkcsOv .more .tf{border-top-color:rgba(255,255,255,.08)}#tkcsOv h3{color:#e0b060}#tkcsOv .n{color:#d5d2cb;border-color:#6d7178}}';
+  /* 英語の文。日本語を直したら、同じ更新でここも直す（鍵が日本語の文なので、直し忘れると訳なしになる） */
+  if (window.TKL) TKL.add('en', {
+    '📝 プレイ記録を送ってもいいですか？': '📝 Share your play data?',
+    '説明の内容を新しくしたので、もう一度だけ確認させてください。': 'We’ve updated this notice, so please check it one more time.',
+    '名前・連絡先・位置情報など個人を特定できる情報や、入力した文字は送りません。': 'We never send your name, contact details, location or anything else that identifies you, or any text you type.',
+    '送るのは、どのゲームをどう遊んだか（点数・時間・端末ごとのランダムな番号など）です。ゲームの調整・改善のためだけに使います。': 'We only send which game you played and how it went (score, time, a random number for this device, and so on). It’s used only to tune and improve the games.',
+    'どちらを選んでも、同じように遊べます。あとから設定で変えられます（全ゲーム共通）。': 'The game plays the same either way. You can change this later in Settings (shared by all our games).',
+    '「送信しない」も、選んだことだけは記録します': 'If you choose “Don’t send”, only that choice is recorded.',
+    'くわしく見る ›': 'See details ›',
+    '📝 プレイ記録の送信について': '📝 About play data',
+    '送らないもの': 'What we don’t send',
+    '名前・連絡先・位置情報など、個人を特定できる情報は送りません。': 'We don’t send your name, contact details, location or anything else that identifies you.',
+    '入力した文字（ゲームの中で付けた名前・お題・チャットなど）、写真、スマホの中の情報も送りません。': 'We also don’t send text you type (in-game names, prompts, chat and so on), photos, or anything stored on your phone.',
+    '送るもの': 'What we send',
+    'どのゲームをどう遊んだか（遊び方・結果・操作・時間）と、ゲームのバージョンや端末ごとのランダムな番号です。': 'Which game you played and how (mode, result, actions, time), plus the game version and a random number for this device.',
+    '約束': 'Our promises',
+    'ゲームの調整・改善のためだけに使います': 'It’s used only to tune and improve the games',
+    'Googleフォームで受け取り、作者の非公開の表に保存します。集計にAIを使うほかは、第三者に渡しません': 'It’s received through Google Forms and kept in the author’s private spreadsheet. Apart from using AI to analyze it, it isn’t shared with third parties',
+    'この範囲の中で、細かい項目が変わることがあります。そのときは聞き直さず、「更新内容」でお知らせします': 'Small details may change within this scope. We’ll note that in “What’s new” without asking again',
+    '「送らないもの」や、ここにない種類の記録を送るとき、使いみちや送り先を変えるときは、もう一度確認します': 'We’ll ask again before sending anything listed under “What we don’t send” or any other new kind of data, or changing how it’s used or where it goes',
+    '答えは設定からいつでも変えられます。「送信しない」のときは、そう選んだことと、どのゲームで選んだかだけを記録します': 'You can change your answer any time in Settings. If you choose “Don’t send”, only that choice and the game you made it in are recorded',
+    '上記の内容を確認しました': 'I’ve read the above',
+    '同意して送信する': 'Agree and send',
+    '送信しない': 'Don’t send',
+    '‹ もどる': '‹ Back'
+  });
   var ov = null, after = null;
   /* 最初の画面は要点だけ。全部の内容は「くわしく見る」の画面(tk2)に置く。「送るもの」の範囲を超える記録・個人を特定できる情報・入力した文字を足すとき、使いみちや送り先を変えるときだけ、両方を直して CS_VER を上げる（範囲の中で項目が増減するだけなら上げず、更新内容に書く） */
   function page(more){ ov.querySelector('.tkcs').classList.toggle('more', more); ov.querySelector('.tb').scrollTop = 0; }
@@ -676,6 +751,7 @@ var TKCS = (function(){
       + '<button class="y" id="tkcsYes" disabled>同意して送信する</button>'
       + '<button class="n" id="tkcsNo">送信しない</button></div>'
       + '<div class="tk2"><button class="y" id="tkcsBack">‹ もどる</button></div></div></div>';
+    if (window.TKL) TKL.dom(ov);
     document.body.appendChild(ov);
     var chk = ov.querySelector('#tkcsChk'), yes = ov.querySelector('#tkcsYes');
     chk.onchange = function(){ yes.disabled = !chk.checked; };
@@ -709,7 +785,7 @@ var TKCS = (function(){
     else if (!was && want) { report({ev:'consent', ok:1, how:'on'}); instCheck(); }
     if (cb) cb(want);
   }
-  return {ver:CS_VER, agreed:agreed, needAsk:needAsk, on:on, open:open, setShare:setShare, adopt:adopt, post:post};
+  return {ver:CS_VER, off:OFF, agreed:agreed, needAsk:needAsk, on:on, open:open, setShare:setShare, adopt:adopt, post:post};
 })();
 /*TKCS-END*/
 /* ===== Kropki core: generator & solver (shared by main thread and worker) ===== */
@@ -954,11 +1030,230 @@ if (typeof module !== 'undefined') module.exports = KCORE;
 </script>
 <script>
 (function(){
+var T = TKL.t;
+/* ===== 英語の文（日本語の文がそのまま鍵）。日本語を足した・直したら、同じ更新でここも直す。tools/i18n-check.mjs で直し忘れを調べる ===== */
+TKL.add('en', {
+  /* --- ホーム・ボタン --- */
+  '‹ 一覧': '‹ Games',
+  '実績': 'Achievements',
+  '遊び方': 'How to play',
+  '設定': 'Settings',
+  'メニュー': 'Menu',
+  '戻る': 'Back',
+  '閉じる': 'Close',
+  'ホーム画面に追加': 'Add to Home Screen',
+  '全画面ですぐ遊べる': 'Play full screen, right away',
+  'やさしい': 'Easy',
+  'ふつう': 'Medium',
+  '難しい': 'Hard',
+  '鬼': 'Expert',
+  ' ・ 更新内容を見る': ' · See what’s new',
+  'リセット': 'Reset',
+  'チェック': 'Check',
+  '消す': 'Erase',
+  '戻る##undo': 'Undo',
+  '進む': 'Redo',
+  '消す##del': 'Delete',
+  'BGMを消す': 'Turn music off',
+  'BGMをつける': 'Turn music on',
+  /* --- 設定 --- */
+  '⚙ 設定': '⚙ Settings',
+  '画面': 'Theme',
+  '明るい': 'Light',
+  '暗い': 'Dark',
+  '🌐 言語': '🌐 Language',
+  '自動': 'Auto',
+  '点の意味': 'Black dot',
+  '黒＝差1': 'Differ by 1',
+  '黒＝2倍': 'Double',
+  'ミス表示': 'Mistakes',
+  'なし': 'Off',
+  'ルール': 'Rules',
+  '答え': 'Answer',
+  '同じ数字を強調': 'Highlight same digits',
+  'メモ自動消去': 'Auto-clear notes',
+  '数字の大きさ': 'Digit size',
+  '大': 'Large',
+  '特大': 'Extra large',
+  '振動': 'Vibration',
+  '時計': 'Clock',
+  'ねこ': 'Cat',
+  'タイマー': 'Timer',
+  'プレイ記録を送る': 'Send play data',
+  '送信内容について ›': 'What’s sent ›',
+  '記録': 'Record',
+  'クリア {0} 回': 'Solved: {0}',
+  '📋 更新内容': '📋 What’s new',
+  '📲 追加 ›': '📲 Add ›',
+  '記録のリセット': 'Reset records',
+  'すべて初期化': 'Erase everything',
+  '初期化': 'Erase',
+  'クリア記録と途中のゲームを消しますか？（設定はそのまま）': 'Delete your solved puzzles and games in progress? (Settings are kept)',
+  '記録をリセットしました': 'Records reset',
+  '記録・実績・途中のゲーム・設定をすべて消して、最初の状態に戻しますか？': 'Delete all records, achievements, games in progress and settings, and start fresh?',
+  'いいえ': 'No',
+  'はい': 'Yes',
+  /* --- 遊び方 --- */
+  '▶ チュートリアルで体験する': '▶ Try the tutorial',
+  '行と列に同じ数字は1回だけ': 'Each number appears once in every row and column',
+  '＝ 差が1': '= differ by 1',
+  '3と4、5と6 など': '3 and 4, 5 and 6, …',
+  '＝ 2倍': '= one is double the other',
+  '2と4、3と6 など': '2 and 4, 3 and 6, …',
+  '点なし ＝ 差1でも2倍でもない': 'No dot = neither',
+  '点は全部表示されている': 'Every possible dot is shown',
+  '1と2は 白丸でも黒丸でもOK': '1 and 2 can have either dot',
+  '上の段 ＝ メモ ／ 下の段 ＝ 数字': 'Top row = notes / Bottom row = numbers',
+  '同じ数字をもう一度押すと消えます': 'Tap the same number again to remove it',
+  'メモのマスを長押し ＝ コピー': 'Hold a cell with notes = copy',
+  '続けてタップしたマスに、同じメモを貼り付け': 'Then tap other cells to paste the same notes',
+  '黒丸': 'Black dot',
+  '白丸': 'White dot',
+  /* --- ホーム画面に追加 --- */
+  '📲 ホーム画面に追加': '📲 Add to Home Screen',
+  '全画面': 'Full screen',
+  'すぐ起動': 'Opens fast',
+  '記録もそのまま': 'Keeps progress',
+  'ホーム画面にアイコンを追加して': 'Add it to your home screen',
+  'アプリとして遊びましょう': 'and play it like an app',
+  'フルスクリーンでプレイできます': 'Play in full screen',
+  'アイコンをタップするだけで、すぐ起動': 'Just tap the icon to start',
+  '電波がないところでも遊べます': 'Play even when you’re offline',
+  '今はブラウザで遊ぶ': 'Play in the browser for now',
+  'このままブラウザで遊ぶ': 'Keep playing in the browser',
+  '<div class="a2h"><b>⋮</b><i>›</i><b>📲 ホーム画面に追加</b></div><p class="a2note">Chromeの右上 ⋮ から</p>': '<div class="a2h"><b>⋮</b><i>›</i><b>📲 Add to Home screen</b></div><p class="a2note">From ⋮ at the top right of Chrome</p>',
+  '<div class="a2h"><b>✅ 追加しました</b></div><p class="a2note">ホーム画面の KROPKI のアイコンから開いてください</p>': '<div class="a2h"><b>✅ Added</b></div><p class="a2note">Open it from the KROPKI icon on your home screen</p>',
+  '<div class="a2h"><b>✅ もう入っています</b></div><p class="a2note">ホーム画面かアプリ一覧の KROPKI から開いてください</p>': '<div class="a2h"><b>✅ Already installed</b></div><p class="a2note">Open KROPKI from your home screen or app list</p>',
+  /* --- 問題えらび・プレイ中 --- */
+  'どれを続けますか？': 'Which one do you want to continue?',
+  '{0} の途中経過を消しますか？': 'Delete your progress on {0}?',
+  'クリア {0} / {1}': 'Solved {0} / {1}',
+  '　ベスト {0}': ' · Best {0}',
+  'クリア済み。リセットで解き直せます': 'Already solved. Tap Reset to play it again',
+  'コピーできるのはメモだけです': 'Only notes can be copied',
+  '📋 タップしたマスにコピーします': '📋 Tap cells to paste the notes',
+  '終わる': 'Done',
+  'マスを選んでください': 'Select a cell first',
+  'もう一度、最初から解きますか？': 'Solve this puzzle again from the start?',
+  '⟲ 最初から解き直します': '⟲ Starting over',
+  'まだ何も入っていません': 'Nothing to reset yet',
+  '盤面とタイムを最初の状態に戻しますか？': 'Reset the board and the timer?',
+  '⟲ 最初の状態に戻しました（タイムも0に）': '⟲ Board and timer reset',
+  'チェックは1問{0}回までです': 'You can check {0} times per puzzle',
+  'まだ数字が入っていません': 'No numbers to check yet',
+  'まちがいが <b>{0}個</b> あります': 'Mistakes: <b>{0}</b>',
+  'ここまで まちがいなし！ あと {0}マス': 'No mistakes so far! Cells left: {0}',
+  /* --- ヒント --- */
+  'どこかに間違いがあります': 'There’s a mistake somewhere',
+  'このマスの数字が違います': 'The number in this cell is wrong',
+  '光っているマスの数字が決められます': 'You can work out the glowing cell',
+  '行・列の数字と、となりとの点（点なしも）で1つに決まります': 'Its row, its column and the dots around it (or no dots) leave only one number',
+  '入る数字は <b>{0}</b>': 'The number is <b>{0}</b>',
+  'この行には、ここにしか入れない数字があります': 'One number in this row can only go here',
+  'この列には、ここにしか入れない数字があります': 'One number in this column can only go here',
+  'その数字は <b>{0}</b>': 'That number is <b>{0}</b>',
+  '候補を仮に入れて、矛盾する数字を消していくと決まります': 'Try each candidate and rule out the ones that lead to a contradiction',
+  'となりの候補と点の関係を、つなげて考えると決まります': 'Follow the dots through the neighboring candidates',
+  'もっと': 'More',
+  /* --- チュートリアル --- */
+  'チュートリアル': 'Tutorial',
+  'たて・よこの各列に1〜4を1つずつ入れます（やめる時は左上の◀）': 'Put 1–4 once in each row and column (tap ◀ to quit)',
+  '{0} は「差が1」。3と4 のように1ちがい': '{0}: the numbers differ by 1, like 3 and 4',
+  '{0} は「2倍」。2と4 のように片方が2倍': '{0}: one number is double the other, like 2 and 4',
+  '点がない所は、差1でも2倍でもない': 'No dot: they don’t differ by 1 and neither is double',
+  'この行には 2・1・4。残りは？ 下の段で入れよう': 'This row has 2, 1 and 4. What’s missing? Use the bottom row',
+  '上の2と{0}（2倍）→ 1か4。列にもう1がある': '{0} with the 2 above (double) → 1 or 4. The column already has 1',
+  '左の4と{0}（差1）→ 3か5。5は使えない': '{0} with the 4 on the left (differ by 1) → 3 or 5. There’s no 5 here',
+  '左の3と{0} → 2か4。行にもう4がある': '{0} with the 3 on the left → 2 or 4. The row already has 4',
+  'この行で残っている数字は？': 'Which number is left in this row?',
+  '列に4・2 → 1か3。左の4との間に点なし → 3は×': 'The column has 4 and 2 → 1 or 3. No dot with the 4 on the left → not 3',
+  '迷った時は上の段でメモできます。メモの 3 を押そう': 'Not sure? Make notes with the top row. Tap 3 there',
+  'メモは数字を入れると消えます。下の段の 3 を入れよう': 'Notes disappear when you enter a number. Tap 3 in the bottom row',
+  '残りは自由に解こう。答え合わせは 💡チェック': 'Solve the rest yourself. Use 💡 Check to see how you’re doing',
+  'はじめる': 'Start',
+  '次へ': 'Next',
+  '光っているマスをタップして選ぼう': 'Tap the glowing cell to select it',
+  'まずは案内どおりに進めよう': 'Follow the steps first',
+  '「次へ」を押して進もう': 'Tap Next to go on',
+  '光っているマスを選ぼう': 'Select the glowing cell',
+  '下の段の数字ボタンで入れよう': 'Use the number buttons in the bottom row',
+  '上の段（メモ）の {0} を押そう': 'Tap {0} in the top row (notes)',
+  'ちがうよ。もう一度考えてみよう': 'Not quite. Have another think',
+  /* --- クリア画面 --- */
+  '次へ ▶': 'Next ▶',
+  'チュートリアル完了！': 'Tutorial complete!',
+  '元のゲームに戻る ▶': 'Back to my game ▶',
+  '4×4で遊ぶ ▶': 'Play 4×4 ▶',
+  '次の問題へ ▶': 'Next puzzle ▶',
+  '問題を選ぶ ▶': 'Pick a puzzle ▶',
+  '🏆 この問題のベスト更新！': '🏆 New best for this puzzle!',
+  '🏆 ベスト更新！': '🏆 New best time!',
+  '　この問題のベスト {0}': ' · Best {0}',
+  /* --- 実績 --- */
+  '☰ メニュー': '☰ Menu',
+  'ホームへ': 'Home',
+  '✕ 閉じる': '✕ Close',
+  '🏆 実績': '🏆 Achievements',
+  'ひみつの実績を解除（{0}/{1}）': 'Secret achievement unlocked ({0}/{1})',
+  '実績を解除（{0}/{1}）': 'Achievement unlocked ({0}/{1})',
+  'ひみつの実績': 'Secret achievement',
+  'はじめの一歩': 'First step', '問題を1問クリア': 'Solve 1 puzzle',
+  '10問クリア': '10 solved', '問題を10問クリア': 'Solve 10 puzzles',
+  '50問クリア': '50 solved', '問題を50問クリア': 'Solve 50 puzzles',
+  '100問クリア': '100 solved', '問題を100問クリア': 'Solve 100 puzzles',
+  '300問クリア': '300 solved', '問題を300問クリア': 'Solve 300 puzzles',
+  '1000問クリア': '1000 solved', '問題を1000問クリア': 'Solve 1000 puzzles',
+  '全サイズ制覇': 'Every size', '4×4〜9×9のすべてで1問以上クリア': 'Solve at least one of each size, 4×4 to 9×9',
+  '大盤面デビュー': 'Going big', '9×9をクリア': 'Solve a 9×9',
+  '鬼退治': 'Expert solver', '「鬼」の問題をクリア': 'Solve an Expert puzzle',
+  '鬼の中の鬼': 'Top expert', '「鬼」の9×9をクリア': 'Solve an Expert 9×9',
+  '100問踏破': 'Full set', 'どれか1つのサイズ・難しさで100問すべてクリア': 'Solve all 100 puzzles of one size and difficulty',
+  '電光石火': 'Quick flash', '4×4を20秒以内にクリア': 'Solve a 4×4 in 20 seconds or less',
+  '早解き': 'Speed solver', '6×6を2分以内にクリア': 'Solve a 6×6 in 2 minutes or less',
+  '9×9の達人': '9×9 master', '9×9を10分以内にクリア': 'Solve a 9×9 in 10 minutes or less',
+  '自力で解いた': 'All by myself', 'チェックを使わずに、難しい以上の9×9をクリア': 'Solve a Hard or Expert 9×9 without Check',
+  '一筆書き': 'No take-backs', '「戻る」を使わずに7×7以上をクリア': 'Solve a 7×7 or larger without Undo',
+  'ノーチェック10連': '10 in a row', 'チェックを使わずに10問続けてクリア': 'Solve 10 puzzles in a row without Check',
+  '自己ベスト更新': 'Personal best', '解き直して、その問題のタイムを縮めた': 'Replay a puzzle and beat your time',
+  '三日坊主卒業': 'Getting into it', '3日続けてクリア': 'Solve a puzzle 3 days in a row',
+  '1週間皆勤': 'Perfect week', '7日続けてクリア': 'Solve a puzzle 7 days in a row',
+  'コピー名人': 'Copycat', 'メモのコピーを30回使う': 'Copy notes 30 times',
+  '入門': 'Welcome aboard', 'チュートリアルをクリア': 'Finish the tutorial',
+  '夜ふかし': 'Night owl', '夜0時〜4時にクリア': 'Solve a puzzle between midnight and 4 a.m.',
+  '早起き': 'Early bird', '朝5時〜7時にクリア': 'Solve a puzzle between 5 and 7 a.m.',
+  'じっくり派': 'Slow and steady', '1問に60分以上かけてクリア': 'Spend 60 minutes or more on one puzzle',
+  'ネコと仲良し': 'Cat friend', 'ネコを10回なでる': 'Pet the cat 10 times',
+  'ネコの親友': 'Cat’s best friend', 'ネコを100回なでる': 'Pet the cat 100 times'
+});
+TKL.dom(document.body);
 /*A2HI-BEGIN*/
 /* ===== iPhone・iPad の「ホーム画面に追加」の案内（ポータルとゲームで同じもの） =====
    - iPhone ではページの側から追加できない。押しても何も起きないボタンは出さず、手順を最初から番号つきで見せる
    - 押す場所は iOS の版とブラウザで違う: iOS 27 の Safari = アドレスの左の ≡、iOS 26 = アドレスの右の ⋯、それより前 = 下の共有ボタン
      （iOS 26 以降は UA の「iPhone OS」が 18_6 で止まっているので、Safari の Version/ で見分ける） */
+var A2T=window.TKL?TKL.t:function(s){var a=arguments;return s.replace(/\{(\d)\}/g,function(m,i){return a[+i+1];});};
+if(window.TKL)TKL.add('en',{
+  '「共有」{0}を押す':'Tap {0} Share',
+  '「ホーム画面に追加」{0}を押す':'Tap {0} Add to Home Screen',
+  '見えないときは、先に「表示を増やす」{0}':'If you don’t see it, scroll down or tap {0} first',
+  '見えないときは、一覧を下へ動かします':'If you don’t see it, scroll down the list',
+  '右上の「追加」を押す':'Tap Add at the top right',
+  '画面のすみの {0} などのメニューを開く':'Open the menu in the corner ({0} or similar)',
+  '「Safariで開く」などを押す':'Tap “Open in Safari” or similar',
+  '開いた画面に出る、続きの手順へ':'Follow the steps on the page that opens',
+  'アドレスの右の {0} を押す':'Tap {0} to the right of the address',
+  'ブラウザのメニューを開いて、「共有」{0}を押す':'Open the browser menu and tap {0} Share',
+  'うまくいかないときは、Safariでこのページを開いてください':'If that doesn’t work, open this page in Safari',
+  '画面の上の {0} を押す':'Tap {0} at the top of the screen',
+  '画面の下、アドレスの左の {0} を押す':'Tap {0} at the bottom, left of the address',
+  '画面の下、アドレスの右の {0} を押す':'Tap {0} at the bottom, right of the address',
+  '画面の下の {0} を押す':'Tap {0} at the bottom of the screen',
+  '「ウェブアプリとして開く」はオンのままで':'Leave “Open as Web App” on',
+  '下に {0} が見えていたら、それを押して手順3へ':'If you see {0} at the bottom, tap it and go to step 3',
+  'アプリの中の画面からは追加できません<br>ブラウザで開き直してください':'You can’t add it from inside this app<br>Please open it in your browser',
+  'アイコンを追加すると、全画面で遊べます<br>{0}のボタンで追加します':'Add the icon to play full screen<br>using the buttons in {0}',
+  'ブラウザ':'your browser'
+});
 function a2hIsIos(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
 function a2hKind(){var u=navigator.userAgent,v=+((u.match(/Version\/(\d+)/)||[])[1]||0);
   if(/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/.test(u)||!/Safari\//.test(u))return 'app';
@@ -973,14 +1268,14 @@ function a2hG(k){return '<svg class="a2ic" viewBox="0 0 24 24" fill="none" strok
 /* ブラウザの細い帯の絵。on = 押すところ */
 function a2hBar(a){return '<div class="a2bar" aria-hidden="true">'+a.map(function(x){return x==='url'?'<span class="u">'+location.hostname+'</span>':'<span class="'+(x[0]==='*'?'on':'')+'">'+a2hG(x.replace('*',''))+'</span>';}).join('')+'</div>';}
 function a2hIos(){
-  var k=a2hKind(),sh='「共有」'+a2hG('share')+'を押す',add=['「ホーム画面に追加」'+a2hG('plus')+'を押す','見えないときは、先に「表示を増やす」'+a2hG('down')],fin=['右上の「追加」を押す'],s,n='';
-  if(k==='app'){s=[['画面のすみの '+a2hG('dots')+' などのメニューを開く'],['「Safariで開く」などを押す'],['開いた画面に出る、続きの手順へ']];}
-  else if(k==='chrome'){s=[['アドレスの右の '+a2hG('share')+' を押す',a2hBar(['url','*share'])],add,fin];}
-  else if(k==='other'){s=[['ブラウザのメニューを開いて、'+sh],add,fin];n='うまくいかないときは、Safariでこのページを開いてください';}
-  else if(k==='pad'){s=[['画面の上の '+a2hG('share')+' を押す',a2hBar(['back','url','*share'])],add,fin];}
-  else if(k==='s27'){s=[['画面の下、アドレスの左の '+a2hG('menu')+' を押す',a2hBar(['back','*menu','url','tabs'])],[sh],add,[fin[0],'「ウェブアプリとして開く」はオンのままで']];n='下に '+a2hG('share')+' が見えていたら、それを押して手順3へ';}
-  else if(k==='s26'){s=[['画面の下、アドレスの右の '+a2hG('dots')+' を押す',a2hBar(['back','url','*dots'])],[sh],add,[fin[0],'「ウェブアプリとして開く」はオンのままで']];n='下に '+a2hG('share')+' が見えていたら、それを押して手順3へ';}
-  else{s=[['画面の下の '+a2hG('share')+' を押す',a2hBar(['back','*share','tabs']).replace('a2bar','a2bar ev')],['「ホーム画面に追加」'+a2hG('plus')+'を押す','見えないときは、一覧を下へ動かします'],fin];}
+  var k=a2hKind(),T=A2T,g=a2hG,home=T('「ホーム画面に追加」{0}を押す',g('plus')),sh=T('「共有」{0}を押す',g('share')),add=[home,T('見えないときは、先に「表示を増やす」{0}',g('down'))],fin=[T('右上の「追加」を押す')],web=T('「ウェブアプリとして開く」はオンのままで'),low=T('下に {0} が見えていたら、それを押して手順3へ',g('share')),s,n='';
+  if(k==='app'){s=[[T('画面のすみの {0} などのメニューを開く',g('dots'))],[T('「Safariで開く」などを押す')],[T('開いた画面に出る、続きの手順へ')]];}
+  else if(k==='chrome'){s=[[T('アドレスの右の {0} を押す',g('share')),a2hBar(['url','*share'])],add,fin];}
+  else if(k==='other'){s=[[T('ブラウザのメニューを開いて、「共有」{0}を押す',g('share'))],add,fin];n=T('うまくいかないときは、Safariでこのページを開いてください');}
+  else if(k==='pad'){s=[[T('画面の上の {0} を押す',g('share')),a2hBar(['back','url','*share'])],add,fin];}
+  else if(k==='s27'){s=[[T('画面の下、アドレスの左の {0} を押す',g('menu')),a2hBar(['back','*menu','url','tabs'])],[sh],add,[fin[0],web]];n=low;}
+  else if(k==='s26'){s=[[T('画面の下、アドレスの右の {0} を押す',g('dots')),a2hBar(['back','url','*dots'])],[sh],add,[fin[0],web]];n=low;}
+  else{s=[[T('画面の下の {0} を押す',g('share')),a2hBar(['back','*share','tabs']).replace('a2bar','a2bar ev')],[home,T('見えないときは、一覧を下へ動かします')],fin];}
   return '<ol class="a2i">'+s.map(function(x){return '<li><div>'+x[0]+(x[1]?(x[1][0]==='<'?x[1]:'<small>'+x[1]+'</small>'):'')+'</div></li>';}).join('')+'</ol>'+(n?'<p class="a2in">'+n+'</p>':'');}
 (function(){
   var st=document.createElement('style');st.textContent='.a2i{list-style:none;counter-reset:a;margin:0;padding:0;width:100%;text-align:left;font-size:16px;line-height:1.5}'
@@ -1000,11 +1295,13 @@ function a2hIos(){
   var go=document.getElementById('instGo'),to=document.getElementById('instSteps');if(!go||!to||!a2hIsIos())return;
   var b=go.parentNode,fx=b.querySelector('ul'),ld=b.querySelector('p');
   b.classList.add('a2s');go.style.display='none';if(fx)fx.style.display='none';
-  if(ld)ld.innerHTML=a2hKind()==='app'?'アプリの中の画面からは追加できません<br>ブラウザで開き直してください':'アイコンを追加すると、全画面で遊べます<br>'+(a2hKind()==='chrome'?'Chrome':/^s|pad/.test(a2hKind())?'Safari':'ブラウザ')+'のボタンで追加します';
+  if(ld)ld.innerHTML=a2hKind()==='app'?A2T('アプリの中の画面からは追加できません<br>ブラウザで開き直してください'):A2T('アイコンを追加すると、全画面で遊べます<br>{0}のボタンで追加します',a2hKind()==='chrome'?'Chrome':/^s|pad/.test(a2hKind())?'Safari':A2T('ブラウザ'));
   to.innerHTML=a2hIos();
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.20.0', d:'2026-12-26', items:['🌐 英語でも遊べるようになりました。スマホの言語に合わせて日本語か英語で表示します（設定の「言語」で変えることもできます）','📝 プレイ記録に、表示している言語を加えました'],
+    en:['🌐 KROPKI is now in English! It follows your device’s language, and you can change it under Language in Settings']},
   {v:'0.19.8', d:'2026-12-26', items:['📝 プレイ記録の送信の説明を短くまとめ、送らないものをいちばん上に書きました。これからは、細かい項目が変わっても聞き直しません（同意していた方には、今回だけもう一度確認します）']},
   {v:'0.19.7', d:'2026-12-26', items:['📝 プレイ記録の送信の確認画面で、説明が選択肢に見えないように、ふつうの文章に直しました（送る内容は変わりません）']},
   {v:'0.19.6', d:'2026-12-26', items:['📲 iPhone・iPadの「ホーム画面に追加」の案内を、番号つきの手順に作り直しました（最新のiOS 27のボタンの場所に合わせ、押しても反応しないボタンは出さないように）','📝 プレイ記録の送信の説明を短くまとめ、くわしい内容は「くわしく見る」で読めるようにしました（送る内容は変わりません）']},
@@ -1101,7 +1398,8 @@ var CHANGELOG = [
   {v:'0.1.0', d:'2026-11-20', items:['はじめての版']}
 ];
 var VERSION = CHANGELOG[0].v; // ずっとベータ版なので 0.〜
-var DIFF = ['やさしい','ふつう','難しい','鬼'];
+var DIFF_REC = ['やさしい','ふつう','難しい','鬼'];   // プレイ記録に入れる言葉。集計が割れないよう、どの言語で遊んでも同じ
+var DIFF = DIFF_REC.map(function(x){ return T(x); });
 var DSTAR = ['★','★★','★★★','👹'];
 var PC = KCORE.PC;
 // memo digit positions (% of cell). Dots sit on the middle of each edge, so the edge-middle digits are pulled toward the centre.
@@ -1186,8 +1484,8 @@ $('cfYes').onclick = function(){ closeOv('cfOv'); if (cfCb) cfCb(); };
 function dotCls(t){ return ((t === 2) !== !!S.set.dotRev) ? 'b' : 'w'; }
 function updateHelp(){
   $('hd1').className = dotCls(1); $('hd2').className = dotCls(2);
-  $('hn1').textContent = dotCls(1) === 'b' ? '黒丸' : '白丸';
-  $('hn2').textContent = dotCls(2) === 'b' ? '黒丸' : '白丸';
+  $('hn1').textContent = dotCls(1) === 'b' ? T('黒丸') : T('白丸');
+  $('hn2').textContent = dotCls(2) === 'b' ? T('黒丸') : T('白丸');
 }
 /* ---------- theme / settings ---------- */
 function applyTheme(){
@@ -1195,6 +1493,8 @@ function applyTheme(){
   var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = S.set.theme === 'light' ? '#e8e5de' : '#25282d';
 }
 function renderSettings(){
+  S.set.lang = TKL.pref();   // 言語は全ゲーム共通の側で覚えている
+  $('shareRow').classList.toggle('hidden', TKCS.off);
   S.set.clock = CLK.on() ? 1 : 0;   // 時計の ON/OFF は時計の側で覚えている
   Array.prototype.forEach.call(document.querySelectorAll('#setOv .seg'), function(seg){
     var k = seg.dataset.k;
@@ -1203,13 +1503,14 @@ function renderSettings(){
       b.onclick = function(){
         var v = b.dataset.v;
         if (k === 'share') { TKCS.setShare(v === '1', function(){ csSync(); save(); renderSettings(); }); return; }   // shared with every game; turning it on needs the agreement
+        if (k === 'lang') { if (v !== TKL.pref()) { save(true); TKL.set(v); } return; }
         S.set[k] = (k === 'theme') ? v : Number(v);
         if (k === 'clock') CLK.set(S.set.clock === 1); save(); applyTheme(); renderSettings(); updateHelp(); if (k === 'bgm') bgmApply(); if (k === 'bgmOld') { if (AU.warm) AU.warm.frequency.value = S.set.bgmOld ? 20000 : 5000; if (AU.dl) AU.dl.delayTime.value = bgmEcho(); if (AU.playing) { bgmStop(); bgmStart(); } } if (G) { if (k === 'dotRev') buildBoard(); layout(); render(); } updateTime();
       };
     });
   });
   var tot = 0; for (var k in S.prog) tot += S.prog[k].cnt || 0;
-  $('statLine').textContent = 'クリア ' + tot + ' 回';
+  $('statLine').textContent = T('クリア {0} 回', tot);
   $('stVerNo').textContent = VERSION; $('stVerNew').classList.toggle('hidden', !verUnseen());
 }
 $('hSet').onclick = function(){ renderSettings(); refreshA2H(); openOv('setOv'); };
@@ -1222,7 +1523,7 @@ document.addEventListener('tkcs', function(){ csSync(); save(true); });
 function openConsent(after){ TKCS.open(function(){ if (after) after(); }); }
 $('csInfo').onclick = function(){ openConsent(renderSettings); };
 /* first launch: (install screen) → consent → how to play */
-if (/github\.io$/.test(location.hostname)) $('hPortal').classList.remove('hidden');   // back to the game list
+if (TKL.home) $('hPortal').classList.remove('hidden');   // back to the game list
 function bootNext(){
   var help = function(){ if (!S.set.helped) openHelp(); };
   if (TKCS.needAsk()) openConsent(help); else help();
@@ -1230,13 +1531,13 @@ function bootNext(){
 $('hHelp').onclick = $('gHelp').onclick = openHelp;
 $('resetBtn').onclick = function(){
   closeOv('setOv');
-  confirmBox('クリア記録と途中のゲームを消しますか？（設定はそのまま）', function(){
-    S.prog = {}; S.games = {}; S.last = null; save(true); renderHome(); toast('記録をリセットしました');
+  confirmBox(T('クリア記録と途中のゲームを消しますか？（設定はそのまま）'), function(){
+    S.prog = {}; S.games = {}; S.last = null; save(true); renderHome(); toast(T('記録をリセットしました'));
   });
 };
 $('wipeBtn').onclick = function(){
   closeOv('setOv');
-  confirmBox('記録・実績・途中のゲーム・設定をすべて消して、最初の状態に戻しますか？', function(){
+  confirmBox(T('記録・実績・途中のゲーム・設定をすべて消して、最初の状態に戻しますか？'), function(){
     var a2h = S.a2h;
     S = {set:defaultSet(), prog:{}, games:{}, last:null, a2h:a2h, ach:{}, st:{pet:0, copy:0, days:{}, run:0}};
     save(true); CLK.reset(); applyTheme(); updateHelp(); renderHome(); bootNext();
@@ -1245,7 +1546,7 @@ $('wipeBtn').onclick = function(){
 
 /* ---------- add to home screen (GitHub Pages only) ---------- */
 var A2H = null;
-function canInstall(){ return /github\.io$/.test(location.hostname) || location.protocol === 'https:' && !/claude|anthropic|claudeusercontent/.test(location.hostname); }
+function canInstall(){ return TKL.home; }
 function isApp(){ try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch(e) { return false; } }
 function refreshA2H(){
   var tot = 0; for (var k in S.prog) tot += S.prog[k].cnt || 0;
@@ -1262,16 +1563,16 @@ try { navigator.getInstalledRelatedApps && navigator.getInstalledRelatedApps().t
 function instSteps(){
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return ios ? a2hIos('<i>›</i>',' class="a2note"')
-             : '<div class="a2h"><b>⋮</b><i>›</i><b>📲 ホーム画面に追加</b></div><p class="a2note">Chromeの右上 ⋮ から</p>';
+             : T('<div class="a2h"><b>⋮</b><i>›</i><b>📲 ホーム画面に追加</b></div><p class="a2note">Chromeの右上 ⋮ から</p>');
 }
 function instDone(){
   if ($('instOv').classList.contains('hidden')) return;
   $('instGo').classList.add('hidden');
-  $('instSteps').innerHTML = '<div class="a2h"><b>✅ 追加しました</b></div><p class="a2note">ホーム画面の KROPKI のアイコンから開いてください</p>';
-  $('instSkip').textContent = 'このままブラウザで遊ぶ';
+  $('instSteps').innerHTML = T('<div class="a2h"><b>✅ 追加しました</b></div><p class="a2note">ホーム画面の KROPKI のアイコンから開いてください</p>');
+  $('instSkip').textContent = T('このままブラウザで遊ぶ');
 }
 function instShow(){
-  if (!canInstall() || isApp()) return false;
+  if (!canInstall() || isApp() || TKL.switched()) return false;
   try { if (sessionStorage.getItem('tkcy3_portal')) return false; } catch(e) {}   // came from the game list: it does the asking
   $('instOv').classList.remove('hidden');
   return true;
@@ -1284,7 +1585,7 @@ $('instGo').onclick = function(){
     return;
   }
   $('instSteps').innerHTML = INSTALLED
-    ? '<div class="a2h"><b>✅ もう入っています</b></div><p class="a2note">ホーム画面かアプリ一覧の KROPKI から開いてください</p>'
+    ? T('<div class="a2h"><b>✅ もう入っています</b></div><p class="a2note">ホーム画面かアプリ一覧の KROPKI から開いてください</p>')
     : instSteps();
 };
 $('instSkip').onclick = function(){ $('instOv').classList.add('hidden'); bootNext(); };
@@ -1294,7 +1595,7 @@ function showAddHome(){
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('a2hSteps').innerHTML = ios
     ? a2hIos('<i>›</i>',' class="a2note"')
-    : '<div class="a2h"><b>⋮</b><i>›</i><b>📲 ホーム画面に追加</b></div><p class="a2note">Chromeの右上 ⋮ から</p>';
+    : T('<div class="a2h"><b>⋮</b><i>›</i><b>📲 ホーム画面に追加</b></div><p class="a2note">Chromeの右上 ⋮ から</p>');
   openOv('a2hOv');
 }
 $('a2hGo').onclick = showAddHome;
@@ -1302,9 +1603,10 @@ $('a2hSet').onclick = showAddHome;
 $('a2hX').onclick = function(){ S.a2h = 1; save(); refreshA2H(); };
 
 /* ---------- version & changelog (same style as Dungeon Chain) ---------- */
+var CHGS = TKL.lang === 'ja' ? CHANGELOG : CHANGELOG.filter(function(c){ return c[TKL.lang]; }).map(function(c){ return {v:c.v, d:c.d, items:c[TKL.lang]}; });   // 日本語以外は、訳のある更新だけ
 function chgByDay(){ // updates of the same day are shown together, newest first
   var out = [];
-  CHANGELOG.forEach(function(c){
+  CHGS.forEach(function(c){
     var g = out.filter(function(x){ return x.d === c.d; })[0];
     if (!g) { g = {d:c.d, items:[]}; out.push(g); }
     g.items = g.items.concat(c.items);
@@ -1317,12 +1619,12 @@ function verUnseen(){
   if (!S.seenVer && !tot && !Object.keys(S.games).length) { S.seenVer = VERSION; save(); return false; }
   return true;
 }
-function refreshVer(){ var b = $('ver'), nw = verUnseen(); b.textContent = 'v' + VERSION + (nw ? ' ・ 更新内容を見る' : ''); b.classList.toggle('new', nw); }
+function refreshVer(){ var b = $('ver'), nw = verUnseen(); b.textContent = 'v' + VERSION + (nw ? T(' ・ 更新内容を見る') : ''); b.classList.toggle('new', nw); }
 var chgBack = null;
 function showChangelog(back){
   S.seenVer = VERSION; save(); refreshVer();
   // 6本＋ポータル共通の見せ方: いちばん新しい更新だけ開いて見せ、それより前(同じ日のほかの更新も)は日付ごとにたたむ
-  var top = CHANGELOG[0];
+  var top = CHGS[0];
   var days = chgByDay().map(function(g){ return {d:g.d, items:g.items.filter(function(x){ return top.items.indexOf(x) < 0; })}; }).filter(function(g){ return g.items.length; });
   var ul = function(items){ return '<ul>' + items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>'; };
   var dt = function(d){ return d.slice(5).replace('-', '/'); };
@@ -1376,10 +1678,10 @@ function openChooser(){
     b.innerHTML = '<div class="thumb" style="grid-template-columns:repeat(' + g.n + ',1fr)">' + th + '</div>' +
       '<div class="tx"><b>' + g.n + '×' + g.n + ' ' + DIFF[g.diff] + ' Lv.' + g.level + '</b><small>⏱ ' + fmt(g.time) + '　' + Math.round(filled * 100 / (g.n*g.n)) + '%</small></div>';
     b.onclick = function(){ closeOv('contOv'); startGame(g.n, g.diff, g.level); };
-    var del = document.createElement('button'); del.className = 'slotDel'; del.innerHTML = TRASH; del.setAttribute('aria-label', '消す');
+    var del = document.createElement('button'); del.className = 'slotDel'; del.innerHTML = TRASH; del.setAttribute('aria-label', T('消す##del'));
     del.onclick = function(){
       closeOv('contOv');
-      confirmBox(g.n + '×' + g.n + ' ' + DIFF[g.diff] + ' Lv.' + g.level + ' の途中経過を消しますか？', function(){
+      confirmBox(T('{0} の途中経過を消しますか？', g.n + '×' + g.n + ' ' + DIFF[g.diff] + ' Lv.' + g.level), function(){
         delete S.games[k]; save(true); renderHome(); if (playing().length) openChooser();
       });
     };
@@ -1407,7 +1709,7 @@ function openLevels(nn, d){
   var p = prog(nn, d), grid = $('lvGrid'), first = null, dirty = false, op = lvOpen(nn, d);
   $('lvTitle').textContent = nn + '×' + nn + '　' + DIFF[d] + ' ' + DSTAR[d];
   var cl = Object.keys(p.lv).length;
-  $('lvStat').textContent = 'クリア ' + cl + ' / ' + LVMAX + (p.best ? '　ベスト ' + fmt(p.best) : '');
+  $('lvStat').textContent = T('クリア {0} / {1}', cl, LVMAX) + (p.best ? T('　ベスト {0}', fmt(p.best)) : '');
   grid.innerHTML = '';
   for (var lv = 1; lv <= LVMAX; lv++) (function(lv){
     var b = document.createElement('button'), g = S.games[key(nn, d, lv)], sub = '', cls = '', th = '';
@@ -1448,7 +1750,7 @@ function startGame(nn, d, lv){
   if ((!g || g.done) && pr.lv[lv] !== undefined) {   // cleared: show the finished board (not saved; it is just the answer)
     g = newGameState(nn, d, lv); g.vals = g.p.sol.slice(); g.done = true; g.time = pr.lv[lv] || 0;
     show('game'); loadGame(g); requestAnimationFrame(layout); catPoke('party');
-    toast('クリア済み。リセットで解き直せます');
+    toast(T('クリア済み。リセットで解き直せます'));
     return;
   }
   if (!g || g.done) g = S.games[k] = newGameState(nn, d, lv);
@@ -1460,7 +1762,7 @@ function startGame(nn, d, lv){
 }
 function loadGame(g){
   catPoke('reset');
-  /* 遊んだバージョン：途中で更新されたら足していく（2026-12-17 ユーザー） */
+  /* 遊んだバージョン：途中で更新されたら足していく（2026-12-17） */
   if (!g.done) { if (!g.vh) g.vh = []; if (g.vh[g.vh.length-1] !== VERSION) g.vh.push(VERSION); }
   G = g; n = g.n; N = n*n; HINT = null; CHK = null; COPY = null; if (!g.redo) g.redo = []; clearMark(); clearMsg();
   ctx = KCORE.makeCtx(n, {h:g.p.h, v:g.p.v});
@@ -1654,12 +1956,12 @@ function endCopy(){ if (!COPY) return; COPY = null; clearMark(); clearMsg(); if 
 function memoTxt(m){ var a = []; for (var k = 1; k <= n; k++) if (m & (1 << (k-1))) a.push(k); return a.join('・'); }
 function startCopy(i){
   if (!G || G.done || TUT) return;
-  if (G.vals[i] || !G.memo[i]) { toast('コピーできるのはメモだけです'); return; }
+  if (G.vals[i] || !G.memo[i]) { toast(T('コピーできるのはメモだけです')); return; }
   if (HINT) endHint(); if (CHK) endCheck();
   COPY = {m:G.memo[i], src:i};
   if (S.set.vib !== 0) try { navigator.vibrate && navigator.vibrate(15); } catch(e) {}
   mark(i); G.sel = i;
-  showMsg('📋 タップしたマスにコピーします', [{t:'終わる', f:endCopy}]);
+  showMsg(T('📋 タップしたマスにコピーします'), [{t:T('終わる'), f:endCopy}]);
   render();
 }
 function pasteCopy(i){
@@ -1690,7 +1992,7 @@ function pushUndo(changes){ G.undo.push(changes); if (G.undo.length > 300) G.und
 function snap(i){ return {i:i, v:G.vals[i], m:G.memo[i]}; }
 function editable(){ return G && !G.done && G.sel >= 0 && !G.p.givens[G.sel]; }
 function setValue(v){
-  if (!editable()) { if (G && G.sel < 0) toast('マスを選んでください'); return; }
+  if (!editable()) { if (G && G.sel < 0) toast(T('マスを選んでください')); return; }
   if (tutGuard('v', v)) return;
   var i = G.sel, ch = [snap(i)], erased = 0;
   if (G.vals[i] === v) { G.vals[i] = 0; erased = v; }
@@ -1705,7 +2007,7 @@ function setValue(v){
   if (!G.done) { animCell(i, erased ? 'del' : 'put', erased ? String(erased) : ''); catPoke(!erased && S.set.err && computeErrors().c[i] ? 'shock' : 'hop'); }
 }
 function toggleMemo(v){
-  if (!editable()) { if (G && G.sel < 0) toast('マスを選んでください'); return; }
+  if (!editable()) { if (G && G.sel < 0) toast(T('マスを選んでください')); return; }
   if (tutGuard('m', v)) return;
   var i = G.sel; if (G.vals[i]) return;
   pushUndo([snap(i)]);
@@ -1739,23 +2041,23 @@ $('tReset').onclick = function(){
   if (tutBlock()) return;
   if (!G || G.tut) return;
   if (G.done) {   // a cleared board stays on view until reset: then it is solved again from the start
-    confirmBox('もう一度、最初から解きますか？', function(){
+    confirmBox(T('もう一度、最初から解きますか？'), function(){
       for (var j = 0; j < N; j++) { if (!G.p.givens[j]) G.vals[j] = 0; G.memo[j] = 0; cellEls[j]._keep = ''; cellEls[j].style.animationDelay = ''; }
       G.done = false; G.time = 0; G.chk = 0; G.undo = []; G.redo = []; G.sel = -1;
       var k = key(G.n, G.diff, G.level); G.last = Date.now(); S.games[k] = G; S.last = k;
       catPoke('reset'); updateTime(); render(); save(true);
-      toast('⟲ 最初から解き直します');
+      toast(T('⟲ 最初から解き直します'));
     });
     return;
   }
   var ch = [];
   for (var i = 0; i < N; i++) if (!G.p.givens[i] && (G.vals[i] || G.memo[i])) ch.push(snap(i));
-  if (!ch.length && G.time < 1) { toast('まだ何も入っていません'); return; }
-  confirmBox('盤面とタイムを最初の状態に戻しますか？', function(){
+  if (!ch.length && G.time < 1) { toast(T('まだ何も入っていません')); return; }
+  confirmBox(T('盤面とタイムを最初の状態に戻しますか？'), function(){
     for (var k = 0; k < ch.length; k++) { G.vals[ch[k].i] = 0; G.memo[ch[k].i] = 0; }
     pushUndo(ch); G.sel = -1; G.time = 0; G.chk = 0; updateTime(); after();
     for (k = 0; k < ch.length; k++) animCell(ch[k].i, 'del');
-    toast('⟲ 最初の状態に戻しました（タイムも0に）');
+    toast(T('⟲ 最初の状態に戻しました（タイムも0に）'));
   });
 };
 /* ---------- marks / message bar ---------- */
@@ -1768,7 +2070,7 @@ function showMsg(html, btns){
 }
 function clearMsg(){ var m = $('msg'); m.className = 'msg'; m.innerHTML = ''; }
 function edgeOf(a, b){ for (var k = 0; k < adj[a].length; k++) if (adj[a][k].j === b) return adj[a][k].e; return -1; }
-function dn(t){ return dotCls(t) === 'b' ? '黒丸' : '白丸'; }
+function dn(t){ return dotCls(t) === 'b' ? T('黒丸') : T('白丸'); }
 
 /* ---------- hint: shows where & why, never fills the answer ---------- */
 var HINT = null;
@@ -1782,8 +2084,8 @@ function findHint(){
   var sol = G.p.sol, i, wrong = [], empt = [];
   for (i = 0; i < N; i++) { if (G.vals[i] && G.vals[i] !== sol[i]) wrong.push(i); if (!G.vals[i]) empt.push(i); }
   if (wrong.length) return [
-    {t:'どこかに間違いがあります', tgt:-1},
-    {t:'このマスの数字が違います', tgt:wrong[0]}
+    {t:T('どこかに間違いがあります'), tgt:-1},
+    {t:T('このマスの数字が違います'), tgt:wrong[0]}
   ];
   if (!empt.length) return null;
   var c, v, rel, hd;
@@ -1795,9 +2097,9 @@ function findHint(){
     rel = rowcol(c).filter(function(j){ return G.vals[j]; }).concat(nb.map(function(a){ return a.j; }));
     hd = nb.filter(function(a){ return a.t; }).map(function(a){ return a.e; });
     return [
-      {t:'光っているマスの数字が決められます', tgt:c},
-      {t:'行・列の数字と、となりとの点（点なしも）で1つに決まります', tgt:c, rel:rel, hd:hd},
-      {t:'入る数字は <b>' + v + '</b>', tgt:c, rel:rel, hd:hd}
+      {t:T('光っているマスの数字が決められます'), tgt:c},
+      {t:T('行・列の数字と、となりとの点（点なしも）で1つに決まります'), tgt:c, rel:rel, hd:hd},
+      {t:T('入る数字は <b>{0}</b>', v), tgt:c, rel:rel, hd:hd}
     ];
   }
   // 2) a number has only one place in a row / column
@@ -1812,11 +2114,11 @@ function findHint(){
   }
   if (hid.length) {
     c = nearest(hid.map(function(h){ return h.c; }));
-    var h = hid.filter(function(x){ return x.c === c; })[0], ln = h.row ? '行' : '列';
+    var h = hid.filter(function(x){ return x.c === c; })[0];
     return [
-      {t:'光っているマスの数字が決められます', tgt:c},
-      {t:'この' + ln + 'には、ここにしか入れない数字があります', tgt:c, rel:h.L},
-      {t:'その数字は <b>' + h.v + '</b>', tgt:c, rel:h.L}
+      {t:T('光っているマスの数字が決められます'), tgt:c},
+      {t:h.row ? T('この行には、ここにしか入れない数字があります') : T('この列には、ここにしか入れない数字があります'), tgt:c, rel:h.L},
+      {t:T('その数字は <b>{0}</b>', h.v), tgt:c, rel:h.L}
     ];
   }
   // 3) chains of dots, 4) trial & contradiction
@@ -1830,10 +2132,10 @@ function findHint(){
   rel = adj[c].map(function(a){ return a.j; });
   hd = adj[c].filter(function(a){ return a.t; }).map(function(a){ return a.e; });
   return [
-    {t:'光っているマスの数字が決められます', tgt:c},
-    deep ? {t:'候補を仮に入れて、矛盾する数字を消していくと決まります', tgt:c, rel:rel, hd:hd}
-         : {t:'となりの候補と点の関係を、つなげて考えると決まります', tgt:c, rel:rel, hd:hd},
-    {t:'入る数字は <b>' + v + '</b>', tgt:c, rel:rel, hd:hd}
+    {t:T('光っているマスの数字が決められます'), tgt:c},
+    deep ? {t:T('候補を仮に入れて、矛盾する数字を消していくと決まります'), tgt:c, rel:rel, hd:hd}
+         : {t:T('となりの候補と点の関係を、つなげて考えると決まります'), tgt:c, rel:rel, hd:hd},
+    {t:T('入る数字は <b>{0}</b>', v), tgt:c, rel:rel, hd:hd}
   ];
 }
 function hintStage(s){
@@ -1842,7 +2144,7 @@ function hintStage(s){
   HINT.s = s; var x = st[s-1];
   mark(x.tgt, x.rel, x.hd);
   if (x.tgt >= 0) G.sel = x.tgt;
-  var btns = [s < st.length ? {t:'もっと', sub:s + '/' + st.length, c:'go', f:function(){ hintStage(s+1); }} : {t:'閉じる', sub:s + '/' + st.length, f:endHint}];
+  var btns = [s < st.length ? {t:T('もっと'), sub:s + '/' + st.length, c:'go', f:function(){ hintStage(s+1); }} : {t:T('閉じる'), sub:s + '/' + st.length, f:endHint}];
   showMsg(x.t, btns);
   render();
 }
@@ -1854,15 +2156,15 @@ $('tHint').onclick = function(){
   if (!G || G.done) return;
   if (tutBlock()) return;
   if (CHK) { endCheck(); return; }
-  if ((G.chk || 0) >= CHKMAX) { toast('チェックは1問' + CHKMAX + '回までです'); return; }
+  if ((G.chk || 0) >= CHKMAX) { toast(T('チェックは1問{0}回までです', CHKMAX)); return; }
   var wrong = 0, filled = 0, i;
   CHK = {};
   for (i = 0; i < N; i++) if (!G.p.givens[i] && G.vals[i]) { filled++; if (G.vals[i] !== G.p.sol[i]) { CHK[i] = 1; wrong++; } }
-  if (!filled) { CHK = null; toast('まだ数字が入っていません'); return; }
+  if (!filled) { CHK = null; toast(T('まだ数字が入っていません')); return; }
   G.chk = (G.chk || 0) + 1; save();
   var left = 0; for (i = 0; i < N; i++) if (!G.vals[i]) left++;
-  if (wrong) { catPoke('think'); showMsg('まちがいが <b>' + wrong + '個</b> あります', [{t:'閉じる', f:endCheck}]); }
-  else { catPoke('hop'); showMsg('ここまで まちがいなし！ あと ' + left + 'マス', [{t:'閉じる', f:endCheck}]); }
+  if (wrong) { catPoke('think'); showMsg(T('まちがいが <b>{0}個</b> あります', wrong), [{t:T('閉じる'), f:endCheck}]); }
+  else { catPoke('hop'); showMsg(T('ここまで まちがいなし！ あと {0}マス', left), [{t:T('閉じる'), f:endCheck}]); }
   render();
 };
 
@@ -1873,19 +2175,19 @@ function allEdges(t){ var r = []; for (var e = 0; e < ctx.et.length; e++) if (ct
 function tutSteps(){
   var D1 = dn(1), D2 = dn(2);
   return [
-    {info:'たて・よこの各列に1〜4を1つずつ入れます（やめる時は左上の◀）', rel:[0,1,2,3,7,11,15]},
-    {info:D1 + ' は「差が1」。3と4 のように1ちがい', hd:allEdges(1)},
-    {info:D2 + ' は「2倍」。2と4 のように片方が2倍', hd:allEdges(2)},
-    {info:'点がない所は、差1でも2倍でもない', rel:[13,14]},
-    {cell:3, v:3, why:'この行には 2・1・4。残りは？ 下の段で入れよう', rel:[0,1,2]},
-    {cell:4, v:4, why:'上の2と' + D2 + '（2倍）→ 1か4。列にもう1がある', rel:[0,8], hd:[edgeOf(0,4)]},
-    {cell:5, v:3, why:'左の4と' + D1 + '（差1）→ 3か5。5は使えない', rel:[4], hd:[edgeOf(4,5)]},
-    {cell:6, v:2, why:'左の3と' + D1 + ' → 2か4。行にもう4がある', rel:[4,5], hd:[edgeOf(5,6)]},
-    {cell:7, v:1, why:'この行で残っている数字は？', rel:[4,5,6]},
-    {cell:14, v:1, why:'列に4・2 → 1か3。左の4との間に点なし → 3は×', rel:[2,6,13]},
-    {cell:12, m:3, why:'迷った時は上の段でメモできます。メモの 3 を押そう', rel:[0,4,8]},
-    {cell:12, v:3, why:'メモは数字を入れると消えます。下の段の 3 を入れよう'},
-    {info:'残りは自由に解こう。答え合わせは 💡チェック', free:true}
+    {info:T('たて・よこの各列に1〜4を1つずつ入れます（やめる時は左上の◀）'), rel:[0,1,2,3,7,11,15]},
+    {info:T('{0} は「差が1」。3と4 のように1ちがい', D1), hd:allEdges(1)},
+    {info:T('{0} は「2倍」。2と4 のように片方が2倍', D2), hd:allEdges(2)},
+    {info:T('点がない所は、差1でも2倍でもない'), rel:[13,14]},
+    {cell:3, v:3, why:T('この行には 2・1・4。残りは？ 下の段で入れよう'), rel:[0,1,2]},
+    {cell:4, v:4, why:T('上の2と{0}（2倍）→ 1か4。列にもう1がある', D2), rel:[0,8], hd:[edgeOf(0,4)]},
+    {cell:5, v:3, why:T('左の4と{0}（差1）→ 3か5。5は使えない', D1), rel:[4], hd:[edgeOf(4,5)]},
+    {cell:6, v:2, why:T('左の3と{0} → 2か4。行にもう4がある', D1), rel:[4,5], hd:[edgeOf(5,6)]},
+    {cell:7, v:1, why:T('この行で残っている数字は？'), rel:[4,5,6]},
+    {cell:14, v:1, why:T('列に4・2 → 1か3。左の4との間に点なし → 3は×'), rel:[2,6,13]},
+    {cell:12, m:3, why:T('迷った時は上の段でメモできます。メモの 3 を押そう'), rel:[0,4,8]},
+    {cell:12, v:3, why:T('メモは数字を入れると消えます。下の段の 3 を入れよう')},
+    {info:T('残りは自由に解こう。答え合わせは 💡チェック'), free:true}
   ];
 }
 function startTutorial(){
@@ -1897,7 +2199,7 @@ function startTutorial(){
   var g = {n:4, diff:0, level:0, p:p, vals:vals, memo:memo, time:0, hints:0, undo:[], sel:-1, done:false, tut:true};
   show('game'); loadGame(g);
   TUT = {i:0, play:false, steps:tutSteps(), ret:ret};
-  $('gTitle').textContent = 'チュートリアル'; fitTitle();
+  $('gTitle').textContent = T('チュートリアル'); fitTitle();
   requestAnimationFrame(layout); tutShow();
 }
 function exitTut(){
@@ -1910,10 +2212,10 @@ function tutShow(){
   var st = TUT.steps[TUT.i];
   if (st.info) {
     mark(-1, st.rel, st.hd);
-    showMsg(st.info, [{t:st.free ? 'はじめる' : '次へ', c:'go', f:tutNext}]);
+    showMsg(st.info, [{t:st.free ? T('はじめる') : T('次へ'), c:'go', f:tutNext}]);
   } else if (G.sel !== st.cell) {
     mark(st.cell);
-    showMsg('光っているマスをタップして選ぼう');
+    showMsg(T('光っているマスをタップして選ぼう'));
   } else {
     mark(st.cell, st.rel, st.hd);
     showMsg(st.why);
@@ -1927,17 +2229,17 @@ function tutNext(){
 }
 function tutBlock(){
   if (!TUT || TUT.play) return false;
-  toast('まずは案内どおりに進めよう'); return true;
+  toast(T('まずは案内どおりに進めよう')); return true;
 }
 function tutGuard(kind, v){
   if (!TUT || TUT.play) return false;
   var st = TUT.steps[TUT.i];
-  if (st.info) { toast('「次へ」を押して進もう'); return true; }
-  if (G.sel !== st.cell) { toast('光っているマスを選ぼう'); return true; }
+  if (st.info) { toast(T('「次へ」を押して進もう')); return true; }
+  if (G.sel !== st.cell) { toast(T('光っているマスを選ぼう')); return true; }
   if ((kind === 'v' && st.v === v) || (kind === 'm' && st.m === v)) { setTimeout(tutNext, 500); return false; }
-  if (kind === 'm' && st.v) toast('下の段の数字ボタンで入れよう');
-  else if (kind === 'v' && st.m) toast('上の段（メモ）の ' + st.m + ' を押そう');
-  else { toast('ちがうよ。もう一度考えてみよう'); animCell(G.sel, 'del'); }
+  if (kind === 'm' && st.v) toast(T('下の段の数字ボタンで入れよう'));
+  else if (kind === 'v' && st.m) toast(T('上の段（メモ）の {0} を押そう', st.m));
+  else { toast(T('ちがうよ。もう一度考えてみよう')); animCell(G.sel, 'del'); }
   return true;
 }
 $('tutBtn').onclick = startTutorial;
@@ -1961,7 +2263,7 @@ function shareClear(t, replay){
   if (!TKCS.on() || !G || G.tut) return;
   try {
     var und = 0; for (var k in S.prog) und += S.prog[k].cnt || 0;
-    var d = {v:VERSION, vh:(G.vh || []).join('>'), id:devId(), ev:'clear', size:n, diff:DIFF[G.diff], lv:G.level, sec:t, chk:G.chk || 0, replay:replay ? 1 : 0, clears:und, app:isApp() ? 1 : 0};
+    var d = {v:VERSION, vh:(G.vh || []).join('>'), id:devId(), ev:'clear', size:n, diff:DIFF_REC[G.diff], lv:G.level, sec:t, chk:G.chk || 0, replay:replay ? 1 : 0, clears:und, app:isApp() ? 1 : 0, lang:TKL.lang};
     var body = new URLSearchParams(); body.append(SHARE_ENTRY, JSON.stringify(d));
     TKCS.post(SHARE_URL, body);   // offline: kept on the phone and sent when the connection is back
   } catch(e) {}
@@ -1975,33 +2277,33 @@ function clearedWith(f){ for (var k in S.prog) { var a = k.split('-'), lv = S.pr
 function dayStreak(){ var d = new Date(), c = 0; while (S.st.days[ymd(d)]) { c++; d.setDate(d.getDate() - 1); } return c; }
 function ymd(d){ return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 var ACHS = [
-  {id:'first', ic:'🌱', n:'はじめの一歩', d:'問題を1問クリア', goal:1, prog:clearedTotal},
-  {id:'c10', ic:'✏️', n:'10問クリア', d:'問題を10問クリア', goal:10, prog:clearedTotal},
-  {id:'c50', ic:'🎯', n:'50問クリア', d:'問題を50問クリア', goal:50, prog:clearedTotal},
-  {id:'c100', ic:'💯', n:'100問クリア', d:'問題を100問クリア', goal:100, prog:clearedTotal},
-  {id:'c300', ic:'🏅', n:'300問クリア', d:'問題を300問クリア', goal:300, prog:clearedTotal},
-  {id:'c1000', ic:'👑', n:'1000問クリア', d:'問題を1000問クリア', goal:1000, prog:clearedTotal},
-  {id:'allsize', ic:'🧩', n:'全サイズ制覇', d:'4×4〜9×9のすべてで1問以上クリア', goal:6, prog:function(){ var c = 0; for (var z = 4; z <= 9; z++) if (clearedWith(function(nn){ return nn === z; })) c++; return c; }},
-  {id:'big', ic:'🗺️', n:'大盤面デビュー', d:'9×9をクリア', test:function(){ return clearedWith(function(nn){ return nn === 9; }); }},
-  {id:'oni', ic:'👹', n:'鬼退治', d:'「鬼」の問題をクリア', test:function(){ return clearedWith(function(nn, dd){ return dd === 3; }); }},
-  {id:'oni9', ic:'🔥', n:'鬼の中の鬼', d:'「鬼」の9×9をクリア', test:function(){ return clearedWith(function(nn, dd){ return nn === 9 && dd === 3; }); }},
-  {id:'full', ic:'📚', n:'100問踏破', d:'どれか1つのサイズ・難しさで100問すべてクリア', test:function(){ for (var k in S.prog) if (Object.keys(S.prog[k].lv || {}).length >= LVMAX) return true; return false; }},
-  {id:'fast4', ic:'⚡', n:'電光石火', d:'4×4を20秒以内にクリア', test:function(){ return clearedWith(function(nn, dd, t){ return nn === 4 && t > 0 && t <= 20; }); }},
-  {id:'fast6', ic:'🏃', n:'早解き', d:'6×6を2分以内にクリア', test:function(){ return clearedWith(function(nn, dd, t){ return nn === 6 && t > 0 && t <= 120; }); }},
-  {id:'fast9', ic:'🚀', n:'9×9の達人', d:'9×9を10分以内にクリア', test:function(){ return clearedWith(function(nn, dd, t){ return nn === 9 && t > 0 && t <= 600; }); }},
-  {id:'self', ic:'🧠', n:'自力で解いた', d:'チェックを使わずに、難しい以上の9×9をクリア'},
-  {id:'ink', ic:'✒️', n:'一筆書き', d:'「戻る」を使わずに7×7以上をクリア'},
-  {id:'run10', ic:'🔗', n:'ノーチェック10連', d:'チェックを使わずに10問続けてクリア', goal:10, prog:function(){ return S.st.run; }},
-  {id:'best', ic:'📈', n:'自己ベスト更新', d:'解き直して、その問題のタイムを縮めた'},
-  {id:'day3', ic:'📅', n:'三日坊主卒業', d:'3日続けてクリア', goal:3, prog:dayStreak},
-  {id:'day7', ic:'🗓️', n:'1週間皆勤', d:'7日続けてクリア', goal:7, prog:dayStreak},
-  {id:'copy', ic:'📋', n:'コピー名人', d:'メモのコピーを30回使う', goal:30, prog:function(){ return S.st.copy; }},
-  {id:'tut', ic:'🎓', n:'入門', d:'チュートリアルをクリア', test:function(){ return !!S.set.tutDone; }},
-  {id:'night', ic:'🌙', n:'夜ふかし', d:'夜0時〜4時にクリア', secret:1},
-  {id:'morning', ic:'🌅', n:'早起き', d:'朝5時〜7時にクリア', secret:1},
-  {id:'slow', ic:'🐢', n:'じっくり派', d:'1問に60分以上かけてクリア', secret:1, test:function(){ return clearedWith(function(nn, dd, t){ return t >= 3600; }); }},
-  {id:'pet10', ic:'🐈‍⬛', n:'ネコと仲良し', d:'ネコを10回なでる', secret:1, goal:10, prog:function(){ return S.st.pet; }},
-  {id:'pet100', ic:'💕', n:'ネコの親友', d:'ネコを100回なでる', secret:1, goal:100, prog:function(){ return S.st.pet; }}
+  {id:'first', ic:'🌱', n:T('はじめの一歩'), d:T('問題を1問クリア'), goal:1, prog:clearedTotal},
+  {id:'c10', ic:'✏️', n:T('10問クリア'), d:T('問題を10問クリア'), goal:10, prog:clearedTotal},
+  {id:'c50', ic:'🎯', n:T('50問クリア'), d:T('問題を50問クリア'), goal:50, prog:clearedTotal},
+  {id:'c100', ic:'💯', n:T('100問クリア'), d:T('問題を100問クリア'), goal:100, prog:clearedTotal},
+  {id:'c300', ic:'🏅', n:T('300問クリア'), d:T('問題を300問クリア'), goal:300, prog:clearedTotal},
+  {id:'c1000', ic:'👑', n:T('1000問クリア'), d:T('問題を1000問クリア'), goal:1000, prog:clearedTotal},
+  {id:'allsize', ic:'🧩', n:T('全サイズ制覇'), d:T('4×4〜9×9のすべてで1問以上クリア'), goal:6, prog:function(){ var c = 0; for (var z = 4; z <= 9; z++) if (clearedWith(function(nn){ return nn === z; })) c++; return c; }},
+  {id:'big', ic:'🗺️', n:T('大盤面デビュー'), d:T('9×9をクリア'), test:function(){ return clearedWith(function(nn){ return nn === 9; }); }},
+  {id:'oni', ic:'👹', n:T('鬼退治'), d:T('「鬼」の問題をクリア'), test:function(){ return clearedWith(function(nn, dd){ return dd === 3; }); }},
+  {id:'oni9', ic:'🔥', n:T('鬼の中の鬼'), d:T('「鬼」の9×9をクリア'), test:function(){ return clearedWith(function(nn, dd){ return nn === 9 && dd === 3; }); }},
+  {id:'full', ic:'📚', n:T('100問踏破'), d:T('どれか1つのサイズ・難しさで100問すべてクリア'), test:function(){ for (var k in S.prog) if (Object.keys(S.prog[k].lv || {}).length >= LVMAX) return true; return false; }},
+  {id:'fast4', ic:'⚡', n:T('電光石火'), d:T('4×4を20秒以内にクリア'), test:function(){ return clearedWith(function(nn, dd, t){ return nn === 4 && t > 0 && t <= 20; }); }},
+  {id:'fast6', ic:'🏃', n:T('早解き'), d:T('6×6を2分以内にクリア'), test:function(){ return clearedWith(function(nn, dd, t){ return nn === 6 && t > 0 && t <= 120; }); }},
+  {id:'fast9', ic:'🚀', n:T('9×9の達人'), d:T('9×9を10分以内にクリア'), test:function(){ return clearedWith(function(nn, dd, t){ return nn === 9 && t > 0 && t <= 600; }); }},
+  {id:'self', ic:'🧠', n:T('自力で解いた'), d:T('チェックを使わずに、難しい以上の9×9をクリア')},
+  {id:'ink', ic:'✒️', n:T('一筆書き'), d:T('「戻る」を使わずに7×7以上をクリア')},
+  {id:'run10', ic:'🔗', n:T('ノーチェック10連'), d:T('チェックを使わずに10問続けてクリア'), goal:10, prog:function(){ return S.st.run; }},
+  {id:'best', ic:'📈', n:T('自己ベスト更新'), d:T('解き直して、その問題のタイムを縮めた')},
+  {id:'day3', ic:'📅', n:T('三日坊主卒業'), d:T('3日続けてクリア'), goal:3, prog:dayStreak},
+  {id:'day7', ic:'🗓️', n:T('1週間皆勤'), d:T('7日続けてクリア'), goal:7, prog:dayStreak},
+  {id:'copy', ic:'📋', n:T('コピー名人'), d:T('メモのコピーを30回使う'), goal:30, prog:function(){ return S.st.copy; }},
+  {id:'tut', ic:'🎓', n:T('入門'), d:T('チュートリアルをクリア'), test:function(){ return !!S.set.tutDone; }},
+  {id:'night', ic:'🌙', n:T('夜ふかし'), d:T('夜0時〜4時にクリア'), secret:1},
+  {id:'morning', ic:'🌅', n:T('早起き'), d:T('朝5時〜7時にクリア'), secret:1},
+  {id:'slow', ic:'🐢', n:T('じっくり派'), d:T('1問に60分以上かけてクリア'), secret:1, test:function(){ return clearedWith(function(nn, dd, t){ return t >= 3600; }); }},
+  {id:'pet10', ic:'🐈‍⬛', n:T('ネコと仲良し'), d:T('ネコを10回なでる'), secret:1, goal:10, prog:function(){ return S.st.pet; }},
+  {id:'pet100', ic:'💕', n:T('ネコの親友'), d:T('ネコを100回なでる'), secret:1, goal:100, prog:function(){ return S.st.pet; }}
 ];
 var achQ = [], achBusy = false;
 function achGot(){ return Object.keys(S.ach).length; }
@@ -2015,7 +2317,7 @@ function achNext(){
   var a = ACHS.filter(function(x){ return x.id === achQ[0]; })[0]; achQ.shift(); if (!a) return achNext();
   achBusy = true;
   var t = $('achToast');
-  t.innerHTML = '<span class="ai">' + a.ic + '</span><span><small>' + (a.secret ? 'ひみつの実績を解除' : '実績を解除') + '（' + achGot() + '/' + ACHS.length + '）</small><b>' + a.n + '</b></span>';
+  t.innerHTML = '<span class="ai">' + a.ic + '</span><span><small>' + (a.secret ? T('ひみつの実績を解除（{0}/{1}）', achGot(), ACHS.length) : T('実績を解除（{0}/{1}）', achGot(), ACHS.length)) + '</small><b>' + a.n + '</b></span>';
   requestAnimationFrame(function(){ t.classList.add('show'); });
   setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ achBusy = false; achNext(); }, 420); }, 2600);
 }
@@ -2031,7 +2333,7 @@ function openAch(){
   $('achGrid').innerHTML = ACHS.map(function(a){
     var g = !!S.ach[a.id], hide = a.secret && !g;
     var pr = (!g && a.goal > 1 && a.prog && !hide) ? '<div class="ap"><i style="width:' + Math.min(100, a.prog() * 100 / a.goal) + '%"></i></div><small>' + Math.min(a.prog(), a.goal) + ' / ' + a.goal + '</small>' : '';
-    return '<div class="ach' + (g ? ' got' : '') + '"><span class="ai">' + (hide ? '？' : a.ic) + '</span><b>' + (hide ? '？？？' : a.n) + '</b><small>' + (hide ? 'ひみつの実績' : a.d) + '</small>' + pr + '</div>';
+    return '<div class="ach' + (g ? ' got' : '') + '"><span class="ai">' + (hide ? '?' : a.ic) + '</span><b>' + (hide ? '???' : a.n) + '</b><small>' + (hide ? T('ひみつの実績') : a.d) + '</small>' + pr + '</div>';
   }).join('');
   openOv('achOv');
 }
@@ -2057,12 +2359,12 @@ function win(){
     for (var t = 0; t < N; t++) { var te = cellEls[t]; te.style.animationDelay = ((Math.floor(t/n) + t%n) * 45) + 'ms'; te._keep = 'wave'; }
     render();
     setTimeout(function(){
-      $('cTime').textContent = fmt(G.time); $('cSub').textContent = 'チュートリアル完了！'; $('cRec').textContent = '';
-      $('cNext').textContent = TUT && TUT.ret ? '元のゲームに戻る ▶' : '4×4で遊ぶ ▶'; openOv('clearOv'); fitBtn($('cNext'), 24, 13);
+      $('cTime').textContent = fmt(G.time); $('cSub').textContent = T('チュートリアル完了！'); $('cRec').textContent = '';
+      $('cNext').textContent = TUT && TUT.ret ? T('元のゲームに戻る ▶') : T('4×4で遊ぶ ▶'); openOv('clearOv'); fitBtn($('cNext'), 24, 13);
     }, 900);
     return;
   }
-  $('cNext').textContent = lvOpen(n, G.diff).next ? '次の問題へ ▶' : '問題を選ぶ ▶';
+  $('cNext').textContent = lvOpen(n, G.diff).next ? T('次の問題へ ▶') : T('問題を選ぶ ▶');
   var p = prog(n, G.diff), rec = '';
   p.cnt = (p.cnt || 0) + 1;
   if (G.level > p.c) p.c = G.level;
@@ -2070,9 +2372,9 @@ function win(){
   shareClear(t, lb !== undefined);
   if (!p.gv) p.gv = {}; p.gv[G.level] = G.p.givens.map(function(x){ return x ? 1 : 0; }).join('');
   if (lb === undefined) rec = '';
-  else if (!lb || t < lb) rec = '🏆 この問題のベスト更新！';
+  else if (!lb || t < lb) rec = T('🏆 この問題のベスト更新！');
   if (lb === undefined || !lb || t < lb) p.lv[G.level] = t;
-  if (!p.best || t < p.best) { if (p.best && !rec) rec = '🏆 ベスト更新！'; p.best = t; }
+  if (!p.best || t < p.best) { if (p.best && !rec) rec = T('🏆 ベスト更新！'); p.best = t; }
   delete S.games[key(n, G.diff, G.level)];
   achOnClear(t, lb !== undefined, lb !== undefined && (!lb || t < lb));
   save(true); render();
@@ -2080,7 +2382,7 @@ function win(){
   render();
   setTimeout(function(){
     $('cTime').textContent = fmt(G.time);
-    $('cSub').textContent = n + '×' + n + ' ' + DIFF[G.diff] + ' Lv.' + G.level + (p.lv[G.level] ? '　この問題のベスト ' + fmt(p.lv[G.level]) : '');
+    $('cSub').textContent = n + '×' + n + ' ' + DIFF[G.diff] + ' Lv.' + G.level + (p.lv[G.level] ? T('　この問題のベスト {0}', fmt(p.lv[G.level])) : '');
     $('cRec').textContent = rec;
     openOv('clearOv'); fitBtn($('cNext'), 24, 13);
   }, 900 + n*90);
@@ -2482,7 +2784,7 @@ var BGM1 = {on:function(){ return !!S.set.bgm; },
   var NOTE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="sl" d="M3.5 3.5l17 17"/></svg>';
   var st=document.createElement('style');st.textContent='.bgm1{align-items:center;justify-content:center}.bgm1 svg{display:block;pointer-events:none}.bgm1 .sl{display:none}.bgm1.off .sl{display:inline}.bgm1.off svg{opacity:.45}';document.head.appendChild(st);
   // 隣のボタン(mirror)が隠れているときは一緒に隠れ、上下の位置もそろえる
-  function sync(){var on=BGM1.on();Array.prototype.forEach.call(document.querySelectorAll('.bgm1'),function(b){b.classList.toggle('off',!on);b.setAttribute('aria-label',on?'BGMを消す':'BGMをつける');
+  function sync(){var on=BGM1.on();Array.prototype.forEach.call(document.querySelectorAll('.bgm1'),function(b){b.classList.toggle('off',!on);b.setAttribute('aria-label',on?T('BGMを消す'):T('BGMをつける'));
     var m=b._mirror;if(m){var cs=getComputedStyle(m);b.style.display=cs.display==='none'?'none':(b._disp||'');b.style.visibility=cs.visibility;if(b._ftop)b.style.top=m.offsetTop+'px';}});}
   function mk(cls,css,mirror,disp,ftop){var b=document.createElement('button');b.type='button';b.className=(cls?cls+' ':'')+'bgm1';b.innerHTML=NOTE;if(css)b.style.cssText=css;
     b._mirror=mirror||null;b._disp=disp||'';b._ftop=!!ftop;b.addEventListener('click',function(e){e.stopPropagation();BGM1.toggle();sync();});return b;}
@@ -2509,6 +2811,6 @@ applyTheme(); updateHelp(); renderHome(); save();
 if (!instShow()) bootNext();
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator&&TKL.home){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
