@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- 開いた直後の組み立て途中の画面を見せない（ポータルから移るときのガタつき対策・全ゲーム共通）。準備ができたら tkboot を外して一度に出す。万一のときも 2.5 秒で出す -->
+<style>html.tkboot body>*{opacity:0!important}</style>
+<script>document.documentElement.classList.add('tkboot');setTimeout(function(){document.documentElement.classList.remove('tkboot');},2500);</script>
 <meta name="theme-color" content="#e8e5de">
 <title>KROPKI</title>
 <link rel="manifest" href="manifest.json">
@@ -1340,6 +1343,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.20.3', d:'2026-12-26', items:['📱 ゲームを開いたときに、画面がガタッと動かないようにしました'],
+    en:['📱 The screen no longer jumps around when the game opens']},
   {v:'0.20.2', d:'2026-12-26', items:['📱 iPhone・パソコンでも、絵文字をAndroidと同じ絵で表示するようにしました'],
     en:['📱 Emoji now look the same on iPhone and PC as on Android']},
   {v:'0.20.1', d:'2026-12-26', items:['⚫ 点の意味を、一般的なクロプキと同じ「白丸＝差1・黒丸＝2倍」にしました。これまでと逆になります（設定の「点の意味」で前の形にも戻せます）'],
@@ -2859,5 +2864,6 @@ if (!instShow()) bootNext();
 })();
 </script>
 <script>if('serviceWorker' in navigator&&TKL.home){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){document.documentElement.classList.remove('tkboot');});});</script>
 </body>
 </html>
