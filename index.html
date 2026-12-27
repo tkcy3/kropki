@@ -563,16 +563,18 @@ img.emo{height:1.18em;width:1.18em;vertical-align:-.22em;display:inline-block;po
   画面の文字（HTML）は見張り役（MutationObserver）が絵文字を <img class="emo"> に置きかえる。キャンバスに描く絵文字は EMO.fill で絵を貼る。
   絵がまだ読めていないときや、置いていない絵文字は、これまでどおり端末の絵文字のまま。localStorage の kropki_emo に '1'/'0' で強制できる */
 var EMO = (function(){
-  var KEYS = new Set(["1f305", "1f310", "1f319", "1f331", "1f393", "1f3a7", "1f3ae", "1f3af", "1f3b5", "1f3bc", "1f3c3", "1f3c5", "1f3c6", "1f3e0", "1f408", "1f408_200d_2b1b", "1f422", "1f43e", "1f451", "1f479", "1f495", "1f4a1", "1f4af", "1f4be", "1f4c5", "1f4c8", "1f4cb", "1f4d0", "1f4d6", "1f4da", "1f4dd", "1f4f1", "1f4f2", "1f4f3", "1f4f6", "1f50a", "1f513", "1f517", "1f525", "1f570", "1f5bc", "1f5c2", "1f5d3", "1f5fa", "1f680", "1f9e0", "1f9e9", "23f1", "25b6", "25c0", "2699", "26a1", "26ab", "2705", "270f", "2712", "2728"]), LS = 'kropki_emo', NS = 'http://www.w3.org/1999/xhtml';
+  var BAD = new Set(), KEYS = new Set(["1f305", "1f310", "1f319", "1f331", "1f393", "1f3a7", "1f3ae", "1f3af", "1f3b5", "1f3bc", "1f3c3", "1f3c5", "1f3c6", "1f3e0", "1f408", "1f408_200d_2b1b", "1f422", "1f43e", "1f451", "1f479", "1f495", "1f4a1", "1f4af", "1f4be", "1f4c5", "1f4c8", "1f4cb", "1f4d0", "1f4d6", "1f4da", "1f4dd", "1f4f1", "1f4f2", "1f4f3", "1f4f6", "1f50a", "1f513", "1f517", "1f525", "1f570", "1f5bc", "1f5c2", "1f5d3", "1f5fa", "1f680", "1f9e0", "1f9e9", "23f1", "25b6", "25c0", "2699", "26a1", "26ab", "2705", "270f", "2712", "2728"]), LS = 'kropki_emo', NS = 'http://www.w3.org/1999/xhtml';
   var ON = (function(){ try { var v = localStorage.getItem(LS); if (v) return v === '1'; } catch(e) {} if (navigator.webdriver) return false; return !/Android/i.test(navigator.userAgent); })();
   var RE = /\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu, TEST = /\p{Extended_Pictographic}/u, IMG = new Map();
+  /* 読めなかった絵（電波がない・ファイルがない）は覚えておき、二度と絵にしない（文字に戻す→また絵にする、のくり返しで固まるのを防ぐ） */
+  function ok(k){ return KEYS.has(k) && !BAD.has(k); }
   function key(ch){ return Array.from(ch).filter(function(c){ return c !== '\uFE0F'; }).map(function(c){ return c.codePointAt(0).toString(16); }).join('_'); }
-  function img(ch){ if (!ON) return null; var k = key(ch); if (!KEYS.has(k)) return null; var im = IMG.get(k); if (!im) { im = new Image(); im.src = 'emo/' + k + '.svg'; IMG.set(k, im); } return im.complete && im.naturalWidth ? im : null; }
+  function img(ch){ if (!ON) return null; var k = key(ch); if (!ok(k)) return null; var im = IMG.get(k); if (!im) { im = new Image(); im.onerror = function(){ BAD.add(k); }; im.src = 'emo/' + k + '.svg'; IMG.set(k, im); } return im.complete && im.naturalWidth ? im : null; }
   function text(n){
     var p = n.parentNode; if (!p || p.namespaceURI !== NS || /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|TITLE|NOSCRIPT)$/.test(p.nodeName) || p.isContentEditable || !TEST.test(n.data)) return;
     var t = n.data, frag = document.createDocumentFragment(), last = 0, hit = 0;
-    t.replace(RE, function(m, off){ var k = key(m); if (!KEYS.has(k)) return m; if (off > last) frag.append(t.slice(last, off));
-      var im = document.createElement('img'); im.className = 'emo'; im.alt = m; im.draggable = false; im.onerror = function(){ im.replaceWith(m); }; im.src = 'emo/' + k + '.svg'; frag.append(im); last = off + m.length; hit = 1; return m; });
+    t.replace(RE, function(m, off){ var k = key(m); if (!ok(k)) return m; if (off > last) frag.append(t.slice(last, off));
+      var im = document.createElement('img'); im.className = 'emo'; im.alt = m; im.draggable = false; im.onerror = function(){ BAD.add(k); im.replaceWith(m); }; im.src = 'emo/' + k + '.svg'; frag.append(im); last = off + m.length; hit = 1; return m; });
     if (!hit) return; if (last < t.length) frag.append(t.slice(last)); n.replaceWith(frag);
   }
   function dom(root){
@@ -1343,6 +1345,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.20.4', d:'2026-12-27', items:['🐛 電波のない所などで絵文字の絵が読めなかったとき、画面が固まることがあったのを直しました'],
+    en:['🐛 Fixed a freeze that could happen when an emoji image couldn’t load (for example, while offline)']},
   {v:'0.20.3', d:'2026-12-26', items:['📱 ゲームを開いたときに、画面がガタッと動かないようにしました'],
     en:['📱 The screen no longer jumps around when the game opens']},
   {v:'0.20.2', d:'2026-12-26', items:['📱 iPhone・パソコンでも、絵文字をAndroidと同じ絵で表示するようにしました'],
