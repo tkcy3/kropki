@@ -1345,6 +1345,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.20.5', d:'2026-12-27', items:['📳 振動は、はじめはオフにしました（前に自分で選んだ設定は変わりません。設定の「振動」でオンにできます）'],
+    en:['📳 Vibration is now off by default. Settings you’ve already chosen stay the same, and you can turn it on in Settings']},
   {v:'0.20.4', d:'2026-12-27', items:['🐛 電波のない所などで絵文字の絵が読めなかったとき、画面が固まることがあったのを直しました'],
     en:['🐛 Fixed a freeze that could happen when an emoji image couldn’t load (for example, while offline)']},
   {v:'0.20.3', d:'2026-12-26', items:['📱 ゲームを開いたときに、画面がガタッと動かないようにしました'],
@@ -1470,7 +1472,7 @@ var KEY = 'kropki-save-v1';
 var S = null;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
 if (!S || typeof S !== 'object') S = {};
-function defaultSet(){ return {theme:'light', err:1, same:1, autoMemo:1, timer:1, diff:1, helped:0, big:0, dotRev:0, dotStd:1, calm:1, cat:1, bgm:2, bgmOld:0, vib:1, share:0}; }
+function defaultSet(){ return {theme:'light', err:1, same:1, autoMemo:1, timer:1, diff:1, helped:0, big:0, dotRev:0, dotStd:1, calm:1, cat:1, bgm:2, bgmOld:0, vib:0, share:0}; }
 /* 点の意味は、一般的なクロプキ（白＝差1・黒＝2倍、dotRev:0）が初期設定（2026-12-26〜。それまでは逆の dotRev:1）。
    前の設定が残っている端末も1回だけ切りかえる（dotStd が印。そのあと設定で変えたものは変えない） */
 if (S.set && !S.set.dotStd) { S.set.dotRev = 0; S.set.dotStd = 1; }
