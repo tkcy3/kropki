@@ -1361,6 +1361,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.22.1', d:'2026-12-28', items:['🌙 画面が自動で切りかわる時刻を、外がはっきり暗い・明るい時間に合わせました（19時に暗く、朝7時に明るく）','🏮 電柱の下のほうのくいを、さらに2本外しました'],
+    en:['🌙 The automatic switch now follows when it’s clearly dark or light outside: dark at 7 pm, light at 7 am','🏮 Removed two more of the lower pegs on the utility pole']},
   {v:'0.22.0', d:'2026-12-28', items:['🐈‍⬛ 暗い画面でも、ねこは黒猫のままになりました。外灯の近くではふちがほんのり照らされ、暗がりへ行くほど体が夜に溶けて、光る目だけが見えます'],
     en:['🐈‍⬛ The cat now stays black on the dark screen too. Near the lamp its outline is softly lit, and the farther it wanders into the dark, the more it blends into the night until only its glowing eyes show']},
   {v:'0.21.11', d:'2026-12-28', items:['🏮 電柱の赤い小さな札を外しました'],
@@ -1589,10 +1591,9 @@ function updateHelp(){
   $('hn2').textContent = dotCls(2) === 'b' ? T('黒丸') : T('白丸');
 }
 /* ---------- theme / settings ---------- */
-/* 画面の明るさ：「自動」は日の出・日の入りに合わせる（東京のおおよその時刻。日の入りの10分後に暗く、日の出で明るく）。
+/* 画面の明るさ：「自動」は、外がはっきり暗い時間（19時〜翌7時）は暗い画面（v0.22.1 ユーザー。それまでは日の入り・日の出に合わせていた）。
    切りかわるときは、外灯がチカチカしてつき、部屋の色がゆっくり変わる。開いた直後は演出なしでそのまま */
-var SUN = [[411,1010],[390,1040],[355,1065],[315,1090],[280,1115],[265,1135],[280,1135],[305,1105],[330,1065],[355,1025],[380,995],[405,990]];
-function isNight(d){ d = d || new Date(); var m = d.getHours() * 60 + d.getMinutes(), t = SUN[d.getMonth()]; return m < t[0] || m >= t[1] + 10; }
+function isNight(d){ var h = (d || new Date()).getHours(); return h >= 19 || h < 7; }
 function themeDark(){ return S.set.theme === 'dark' || (S.set.theme === 'auto' && isNight()); }
 var TH_NOW = null, TH_T = [];
 function applyTheme(soft){
@@ -2655,7 +2656,7 @@ function lampDraw(gap, width){
     + '<polygon class="lpS" points="4,4 7,4 7,5 8,5 8,6 9,6 9,7 10,7 10,8 1,8 1,7 2,7 2,6 3,6 3,5 4,5"/>'
     + '<polygon class="lpB" points="4,8 7,8 7,9 6,9 6,10 5,10 5,9 4,9"/></g>');
   // 足場のくい（左右に交互）。小さな札は、何かわかりにくいので外した（v0.21.11）
-  for (var y = 15, k = 0; y < H - 14; y += 5, k++) px(k % 2 ? 15 : 12, y, 1, 1, 'lpP');   // 登るためのくいは高い所から始まる（下の2本はなし）
+  for (var y = 15, k = 0; y < H - 24; y += 5, k++) px(k % 2 ? 15 : 12, y, 1, 1, 'lpP');   // 登るためのくいは高い所から始まる（下の4本はなし）
   el.innerHTML = '<svg width="' + W * sc + '" height="' + H * sc + '" viewBox="0 0 ' + W + ' ' + H + '">' + r.join('') + '</svg>';
   // ねこが外灯の真下に来る位置（右向きなら頭は10列中の右寄り、左向きなら左寄り）
   var bulbX = width - 8 - W * sc + (LAMP.bx - 1 - (H - by) * .1) * sc;   // 電球と光だまりの間
