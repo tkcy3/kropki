@@ -23,6 +23,22 @@
   --catInk:#d6cfc3;--relbg:rgba(212,162,76,.2);--put:rgba(212,162,76,.33);--mput:rgba(212,162,76,.2);--del:rgba(224,138,126,.33);
   --pole:#5c554b;--shade:#6f665a;--bulb:#8a8377;
 }
+/* 夕暮れ（17〜18時）：橙がかった薄暗さ */
+body.dusk{
+  --bg:#463529;--panel:#503d2f;--line:#6b5444;--frame:#b39478;--cell:#4f3c2f;--fg:#f2e3d0;--given:#f6e8d6;--user:#bccbdc;--memo:#cfbaa4;
+  --sel:#71542f;--hl:#57433a;--same:#4e4a55;--err:#ef9a86;--muted:#b49c84;--btn:#77614f;--accent:#e8a64e;--good:#9cc49a;
+  --num:#5e5258;--numTx:#f6e8d6;--numPress:#e8a64e;--memoBtn:#503d2f;--memoPress:#e8a64e;--pressTx:#2a2418;
+  --relbg:rgba(232,166,78,.22);--put:rgba(232,166,78,.35);--mput:rgba(232,166,78,.22);--del:rgba(239,154,134,.33);
+  --pole:#6e5848;--shade:#7d6654;--bulb:#a08a74;
+}
+/* 夜明け（5〜6時）：青みがかった薄明るさ */
+body.dawn{
+  --bg:#343a43;--panel:#3d444e;--line:#58616d;--frame:#9aa4b0;--cell:#404853;--fg:#e6eaef;--given:#ecf0f4;--user:#aec7e2;--memo:#bcc4ce;
+  --sel:#4f6078;--hl:#46505b;--same:#465670;--err:#ec9a90;--muted:#9ba5b1;--btn:#636d79;--accent:#d9b066;--good:#93c29d;
+  --num:#56606e;--numTx:#eef1f5;--numPress:#d9b066;--memoBtn:#3d444e;--memoPress:#d9b066;--pressTx:#2a2418;
+  --relbg:rgba(217,176,102,.22);--put:rgba(217,176,102,.35);--mput:rgba(217,176,102,.22);--del:rgba(236,154,144,.33);
+  --pole:#5e6670;--shade:#6d747d;--bulb:#8f969e;
+}
 body.light{
   --bg:#e8e5de;--panel:#f6f4ef;--line:#bdb8ae;--frame:#5a5752;--cell:#f8f6f1;--fg:#2d2c2a;--given:#2b2a28;--user:#2f5a94;--memo:#56524c;
   --sel:#f0d998;--hl:#ede9e0;--same:#d6e2ef;--err:#c4473b;--muted:#7a7670;--btn:#a9a49b;--accent:#a8741a;--good:#3d8a52;
@@ -1361,6 +1377,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.0', d:'2026-12-28', items:['🌇 画面の「自動」が、時間に合わせて4つの場面をめぐるようになりました。17時に夕暮れ（橙がかった薄暗さで、外灯がつきます）、18時に夜、朝5時に夜明け（青みがかった薄明るさ）、6時に昼'],
+    en:['🌇 “Auto” now moves through four times of day: dusk at 5 pm (a warm, dim orange as the lamp comes on), night at 6 pm, dawn at 5 am (a soft bluish light), and day at 6 am']},
   {v:'0.22.1', d:'2026-12-28', items:['🌙 画面が自動で切りかわる時刻を、外がはっきり暗い・明るい時間に合わせました（19時に暗く、朝7時に明るく）','🏮 電柱の下のほうのくいを、さらに2本外しました'],
     en:['🌙 The automatic switch now follows when it’s clearly dark or light outside: dark at 7 pm, light at 7 am','🏮 Removed two more of the lower pegs on the utility pole']},
   {v:'0.22.0', d:'2026-12-28', items:['🐈‍⬛ 暗い画面でも、ねこは黒猫のままになりました。外灯の近くではふちがほんのり照らされ、暗がりへ行くほど体が夜に溶けて、光る目だけが見えます'],
@@ -1591,29 +1609,30 @@ function updateHelp(){
   $('hn2').textContent = dotCls(2) === 'b' ? T('黒丸') : T('白丸');
 }
 /* ---------- theme / settings ---------- */
-/* 画面の明るさ：「自動」は、外がはっきり暗い時間（19時〜翌7時）は暗い画面（v0.22.1 ユーザー。それまでは日の入り・日の出に合わせていた）。
-   切りかわるときは、外灯がチカチカしてつき、部屋の色がゆっくり変わる。開いた直後は演出なしでそのまま */
-function isNight(d){ var h = (d || new Date()).getHours(); return h >= 19 || h < 7; }
-function themeDark(){ return S.set.theme === 'dark' || (S.set.theme === 'auto' && isNight()); }
-var TH_NOW = null, TH_T = [];
+/* 画面の明るさ：「自動」は時間で4つの場面をめぐる（v0.23.0 ユーザー）。
+   昼 6〜17時 → 夕暮れ 17〜18時（橙がかった薄暗さ、外灯がつく）→ 夜 18〜翌5時 → 夜明け 5〜6時（青みがかった薄明るさ、外灯はまだつく）→ 昼。
+   外灯がつくときはチカチカしてから、部屋の色はゆっくり変わる。開いた直後は演出なしでそのまま。設定の「明るい」「暗い」は昼・夜に固定 */
+function phaseAt(d){ var h = (d || new Date()).getHours(); return h >= 18 || h < 5 ? 'night' : h < 6 ? 'dawn' : h < 17 ? 'day' : 'dusk'; }
+function themePhase(){ return S.set.theme === 'light' ? 'day' : S.set.theme === 'dark' ? 'night' : phaseAt(); }
+var TH_NOW = null, TH_T = [], TH_META = {day:'#e8e5de', dusk:'#463529', night:'#2b2925', dawn:'#343a43'};
 function applyTheme(soft){
-  var dark = themeDark();
-  if (TH_NOW === dark) return;
-  var first = TH_NOW === null; TH_NOW = dark;
+  var ph = themePhase();
+  if (TH_NOW === ph) return;
+  var prev = TH_NOW, first = prev === null; TH_NOW = ph;
   TH_T.forEach(clearTimeout); TH_T = [];
-  var b = document.body, m = document.querySelector('meta[name=theme-color]');
-  function room(){ b.classList.toggle('light', !dark); if (m) m.content = dark ? '#2b2925' : '#e8e5de'; if (CAT.on) catDraw(); }
-  if (first || !soft) { b.classList.remove('thFade'); room(); b.classList.toggle('lampOn', dark); if (!dark && CAT.state === 'look') CAT.state = 'sit'; return; }
-  if (dark) {   // 外灯がチカチカしてついてから、部屋が暗くなる
+  var b = document.body, m = document.querySelector('meta[name=theme-color]'), lit = ph !== 'day';
+  function room(){ b.classList.toggle('light', ph === 'day'); b.classList.toggle('dusk', ph === 'dusk'); b.classList.toggle('dawn', ph === 'dawn');
+    if (m) m.content = TH_META[ph]; if (CAT.on) catDraw(); }
+  function fade(){ b.classList.add('thFade'); room(); TH_T.push(setTimeout(function(){ b.classList.remove('thFade'); if (CAT.on) catDraw(); }, 2600)); }
+  if (first || !soft) { b.classList.remove('thFade'); room(); b.classList.toggle('lampOn', lit); if (!lit && CAT.state === 'look') CAT.state = 'sit'; return; }
+  if (lit && !b.classList.contains('lampOn')) {   // 外灯がチカチカしてついてから、部屋の色が変わる
     var seq = [1, 0, 1, 0, 0, 1, 0, 1], t = 0;
     seq.forEach(function(on, i){ TH_T.push(setTimeout(function(){ b.classList.toggle('lampOn', !!on); }, t)); t += [90, 140, 70, 260, 120, 90, 60, 0][i]; });
-    TH_T.push(setTimeout(function(){ b.classList.add('thFade'); room(); }, t + 350));
-    TH_T.push(setTimeout(function(){ b.classList.remove('thFade'); }, t + 350 + 2600));
-  } else {      // 部屋が明るくなり、外灯は消える
-    b.classList.add('thFade'); room();
+    TH_T.push(setTimeout(fade, t + 350));
+  } else if (!lit) {   // 部屋が明るくなり、外灯は消える
+    fade();
     TH_T.push(setTimeout(function(){ b.classList.remove('lampOn'); if (CAT.state === 'look') { CAT.state = 'sit'; catDraw(); } }, 900));
-    TH_T.push(setTimeout(function(){ b.classList.remove('thFade'); }, 2600));
-  }
+  } else fade();       // 夕暮れ→夜、夜→夜明け：色だけゆっくり
 }
 setInterval(function(){ if (!document.hidden) applyTheme(true); }, 20000);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(function(){ applyTheme(true); }, 400); });
@@ -2693,7 +2712,8 @@ function catDraw(){
     var k = .3;
     if (LAMP.on) { var st = $('catStage').clientWidth || 300, pool = LAMP.spotR + 5 * CAT.sc; k = Math.max(0, 1 - Math.abs(CAT.x + 5 * CAT.sc - pool) / (st * .6)); }
     var a1 = (.42 * k).toFixed(3), a2 = (.3 * k).toFixed(3), a3 = (.22 * k).toFixed(3);
-    var f = (1 - k) * .82, c0 = [22, 20, 18], c1 = [43, 41, 37];   // 暗がりでは体が夜の色に溶けていく（いちばん暗い所でも、うっすら形は残す）
+    var bgc = (getComputedStyle(document.body).getPropertyValue('--bg') || '#2b2925').trim().replace('#', ''), c1 = [0, 2, 4].map(function(i){ return parseInt(bgc.substr(i, 2), 16) || 40; });
+    var f = (1 - k) * .82, c0 = [22, 20, 18];   // 暗がりでは体が夜の色に溶けていく（いちばん暗い所でも、うっすら形は残す）
     sv.style.setProperty('--catBody', 'rgb(' + c0.map(function(v, i){ return Math.round(v + (c1[i] - v) * f); }).join(',') + ')');
     sv.style.filter = k > .02 ? 'drop-shadow(0 -1px 0 rgba(230,222,205,' + a1 + ')) drop-shadow(1px 0 0 rgba(230,222,205,' + a2 + ')) drop-shadow(-1px 0 0 rgba(230,222,205,' + a3 + '))' : '';
   }
