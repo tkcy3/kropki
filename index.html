@@ -141,7 +141,7 @@ body:not(.light):not(.dusk):not(.dawn) #catSp rect.eye{fill:#e8d36a}
 #catBox::before{content:'';position:absolute;left:-14px;right:-14px;top:-16px;bottom:-6px}
 #catFx{position:absolute;left:30%;bottom:calc(100% + 4px);font-size:14px;font-weight:800;line-height:.8;color:var(--catInk);pointer-events:none;white-space:nowrap}   /* 吹き出しは頭から2ドットあけて置く（v0.23.12。1コマ目が耳にくっついていた） */
 #catFx.on{}
-#catFx.snore{opacity:.4;font-weight:700;bottom:calc(100% + 1px);margin-left:-2px}   /* 寝息の z は頭のすぐそばに */
+#catFx.snore{opacity:.4;font-weight:700;bottom:calc(100% + 1px);margin-left:4px}   /* 寝息の z は頭のすぐそばに */
 @keyframes catFx{0%{transform:translate(0,0)}35%{transform:translate(2px,-3px)}70%{transform:translate(4px,-6px)}100%{transform:translate(4px,-6px)}}
 /* スマホの省エネ設定(アニメーション削除・動きを減らす)でも、ねこの動きは止めない(ユーザー方針) */
 .memo{position:absolute;inset:0;font-size:calc(var(--cs) * var(--mz,.28));color:var(--memo);font-weight:800;-webkit-text-stroke:.35px var(--memo);paint-order:stroke fill}
@@ -1381,6 +1381,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.16', d:'2026-12-28', items:['🐈‍⬛ ねこの寝息の最初の z を、少し右寄りから出すようにしました'],
+    en:['🐈‍⬛ The cat’s first sleepy z now starts a little further to the right']},
   {v:'0.23.15', d:'2026-12-28', items:['🐈‍⬛ ねこの寝息の z を、頭のすぐそばに出るようにしました'],
     en:['🐈‍⬛ The cat’s sleepy z’s now appear right next to its head']},
   {v:'0.23.14', d:'2026-12-28', items:['🐈‍⬛ ねこの寝息の z は、のぼらずに横に並ぶようにしました（下の辺をそろえて、右へ行くほど大きく）'],
