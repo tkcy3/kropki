@@ -17,7 +17,7 @@
 :root{
   --side:10px;
   /* 暗い表示＝灯りを消した部屋（v0.21.0〜）。明るい表示と同じ温かい色味のまま、明るさだけ落とす */
-  --bg:#2b2925;--panel:#34312c;--line:#4a453f;--frame:#8c857a;--cell:#2e2b27;--fg:#e6e0d5;--given:#f2ede3;--user:#b4cbe6;--memo:#b9b2a6;
+  --bg:#2b2925;--panel:#34312c;--line:#4a453f;--frame:#8c857a;--cell:#2e2b27;--fg:#e6e0d5;--given:#ffffff;--user:#c4dcff;--memo:#ffffff;
   --sel:#5b4c2c;--hl:#383530;--same:#3a434d;--err:#e08a7e;--muted:#9a9388;--btn:#5f5950;--accent:#d4a24c;--good:#8cbf96;
   --num:#4e5461;--numTx:#efe9dd;--numPress:#d4a24c;--memoBtn:#34312c;--memoPress:#d4a24c;--pressTx:#2a2418;
   --catInk:#d6cfc3;--relbg:rgba(212,162,76,.2);--put:rgba(212,162,76,.33);--mput:rgba(212,162,76,.2);--del:rgba(224,138,126,.33);
@@ -1380,6 +1380,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.5', d:'2026-12-28', items:['🌙 夜の盤で、仮置き（メモ）の数字と最初からある数字を真っ白に、入れた数字をもっと明るい水色にしました'],
+    en:['🌙 On the night screen, note numbers and the given numbers are now pure white, and your own numbers a brighter blue']},
   {v:'0.23.4', d:'2026-12-28', items:['🌙 夜の盤のマスを少し暗くし、数字の色を少しはっきりさせました'],
     en:['🌙 On the night screen, the board squares are a little darker and the numbers a little crisper']},
   {v:'0.23.3', d:'2026-12-28', items:['🏮 電柱のくいを、高い所の左右2本ずつだけにしました'],
