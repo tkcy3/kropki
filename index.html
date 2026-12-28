@@ -1358,6 +1358,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.21.5', d:'2026-12-28', items:['🏮 外灯の笠を、光が落ちる左下のほうへ少し傾けました'],
+    en:['🏮 The lamp shade now tilts slightly down and to the left, toward where the light falls']},
   {v:'0.21.4', d:'2026-12-28', items:['🏮 外灯の笠は最初の形のまま、光は道のほうへ少し斜めに落ちるようにしました'],
     en:['🏮 The lamp keeps its original shade, and its light now falls at a slight angle toward the street']},
   {v:'0.21.3', d:'2026-12-28', items:['🏮 外灯は、最初の形（真下を照らす笠）に戻しました'],
@@ -2606,24 +2608,29 @@ function lampDraw(gap, width){
   // 灯り（暗い表示のときだけ見える）：電球から盤の上の端まで広がる光と、盤のふちの明るみ
   r.push('<defs><linearGradient id="lpCg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98c" stop-opacity=".34"/><stop offset="1" stop-color="#ffd98c" stop-opacity=".06"/></linearGradient>'
     + '<radialGradient id="lpGg"><stop offset="0" stop-color="#ffd98c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient></defs>');
-  var spread = Math.min(13, 3.5 + (H - by) * .3), cx = LAMP.bx - (H - by) * .2;   // 笠は真下向きのまま、光は道のほう（左下）へ少し斜めに落ちる
-  r.push('<polygon class="lpC" style="shape-rendering:auto" fill="url(#lpCg)" points="' + (LAMP.bx - 1.6) + ',' + by + ' ' + (LAMP.bx + 1.6) + ',' + by + ' ' + (cx + spread) + ',' + H + ' ' + (cx - spread) + ',' + H + '"/>');
-  r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + LAMP.bx + '" cy="' + (by - 1.5) + '" rx="5" ry="4"/>');
+  // 笠は腕の付け根（5.5, 4）を軸に、口が道のほう（左下）を向くよう少し傾ける。光もその向きに斜めに落ちる
+  var TILT = .2, ang = Math.atan(TILT), sn = Math.sin(ang), cs = Math.cos(ang);
+  function rot(x, y){ var dx = x - 5.5, dy = y - 4; return [5.5 + dx * cs - dy * sn, 4 + dx * sn + dy * cs]; }
+  var b0 = rot(5.5, 9.4), spread = Math.min(13, 3.5 + (H - b0[1]) * .3), cx = b0[0] - (H - b0[1]) * TILT;
+  var l0 = rot(4, 9), r0 = rot(7, 9);
+  r.push('<polygon class="lpC" style="shape-rendering:auto" fill="url(#lpCg)" points="' + l0[0] + ',' + l0[1] + ' ' + r0[0] + ',' + r0[1] + ' ' + (cx + spread) + ',' + H + ' ' + (cx - spread) + ',' + H + '"/>');
+  r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + b0[0] + '" cy="' + (b0[1] - 1) + '" rx="5" ry="4"/>');
   r.push('<ellipse class="lpC" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + cx + '" cy="' + H + '" rx="' + (spread + 2) + '" ry="1.6"/>');
   // 柱（右の2列）、てっぺんの帽子、足もと
   px(13, 1, 2, H - 1, 'lpP'); px(12, 0, 4, 1, 'lpP'); px(12, H - 1, 4, 1, 'lpP');
   // 外灯の腕と支え
   px(5, 2, 8, 1, 'lpP'); px(5, 3, 1, 1, 'lpP'); px(11, 3, 1, 1, 'lpP'); px(12, 4, 1, 1, 'lpP');
   // 笠（ほうろうの傘）と電球
-  // 笠：ほうろうの傘（真下向き）と電球
-  px(4, 4, 3, 1, 'lpS'); px(3, 5, 5, 1, 'lpS'); px(2, 6, 7, 1, 'lpS'); px(1, 7, 9, 1, 'lpS');
-  px(4, 8, 3, 1, 'lpB'); px(5, 9, 1, 1, 'lpB');
+  // 笠：ほうろうの傘と電球（最初の形のまま、まとめて傾ける。傾けた縁がギザギザにならないよう、ここだけなめらかに描く）
+  r.push('<g transform="rotate(' + (ang * 180 / Math.PI) + ' 5.5 4)" style="shape-rendering:geometricPrecision">'
+    + '<polygon class="lpS" points="4,4 7,4 7,5 8,5 8,6 9,6 9,7 10,7 10,8 1,8 1,7 2,7 2,6 3,6 3,5 4,5"/>'
+    + '<polygon class="lpB" points="4,8 7,8 7,9 6,9 6,10 5,10 5,9 4,9"/></g>');
   // 足場のくい（左右に交互）と、小さな札
   for (var y = 15, k = 0; y < H - 14; y += 5, k++) px(k % 2 ? 15 : 12, y, 1, 1, 'lpP');   // 登るためのくいは高い所から始まる（下の2本はなし）
   if (H >= 30) { var ty = Math.round(H * .42); px(12, ty, 4, 6, 'lpR'); px(13, ty + 1, 2, 1, 'lpW'); px(13, ty + 3, 2, 1, 'lpW'); }
   el.innerHTML = '<svg width="' + W * sc + '" height="' + H * sc + '" viewBox="0 0 ' + W + ' ' + H + '">' + r.join('') + '</svg>';
   // ねこが外灯の真下に来る位置（右向きなら頭は10列中の右寄り、左向きなら左寄り）
-  var bulbX = width - 8 - W * sc + (LAMP.bx - (H - by) * .1) * sc;   // 電球と光だまりの間
+  var bulbX = width - 8 - W * sc + (LAMP.bx - 1 - (H - by) * .1) * sc;   // 電球と光だまりの間
   LAMP.spotR = Math.max(0, Math.min(CAT.maxX, Math.round((bulbX - 7.5 * sc) / sc) * sc));
   LAMP.spotL = Math.max(0, Math.min(CAT.maxX, Math.round((bulbX - 2.5 * sc) / sc) * sc));
 }
