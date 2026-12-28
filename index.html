@@ -101,7 +101,7 @@ html[lang=en] .mtile:not(.wide) span{font-size:min(15px,3.7vw)}   /* Achievement
 #catStage{position:absolute;left:var(--side);right:var(--side);top:0;pointer-events:none;overflow:visible;z-index:3}
 #catBox{position:absolute;bottom:0;left:0;pointer-events:auto}
 /* 盤の右上に立つ昔ながらの電柱と外灯（v0.21.0）。暗い表示のときだけ灯りがつく。ねこより奥 */
-#lamp{position:absolute;right:0;bottom:0;pointer-events:none}
+#lamp{position:absolute;right:8px;bottom:0;pointer-events:none}   /* 盤の右の角丸からはみ出さないよう、内側へ8px */
 #lamp svg{display:block;overflow:visible;shape-rendering:crispEdges}
 #lamp .lpP{fill:var(--pole)}#lamp .lpS{fill:var(--shade)}#lamp .lpB{fill:var(--bulb)}#lamp .lpR{fill:#8a5a4e}#lamp .lpW{fill:var(--bg)}
 #lamp .lpC,#lamp .lpG{opacity:0;transition:opacity .25s}
@@ -1358,6 +1358,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.21.2', d:'2026-12-28', items:['🏮 外灯の笠の形を整え、光が出る向きに口を向けました。電柱は盤の角から少し内側に立つようにしました'],
+    en:['🏮 The lamp shade has a cleaner shape and now faces the way the light falls. The pole also stands a little in from the corner of the board']},
   {v:'0.21.1', d:'2026-12-28', items:['🏮 電柱を本物らしく直しました。登るためのくいは高い所から始まり、外灯の光は道のほうへ少し斜めに落ちます'],
     en:['🏮 The utility pole looks more like the real thing: the climbing pegs start higher up, and the lamp’s light falls at a slight angle toward the street']},
   {v:'0.21.0', d:'2026-12-28', items:['🏮 暗い画面を「灯りを消した部屋」のような、温かみのある色に変えました','🐈‍⬛ 盤の右上に、昔ながらの外灯が付いた電柱が立ちました。暗い画面では灯りがつき、ねこがときどき下に来て見上げます','🌙 画面の明るさは、はじめは時間に合わせて切りかわります（日が暮れると外灯がチカチカしてつき、部屋が暗くなります）。設定の「画面」で、明るい・暗いに固定することもできます'],
@@ -2587,7 +2589,7 @@ var CAT = {on:false, sc:2, peekT:0, sleepAt:0, x:0, maxX:0, dir:-1, to:0, state:
 /* 外灯を見上げる（目を上に） */
 var CAT_UP = ["#...#.....","##.##.....","#.#.#.....","#####.....","#####.....",".###...#..",".####..#..","######.#..","########.."];
 /* 電柱と外灯（1マス＝ねこの1ドット）。W 列ぶんの幅で、右の2列が柱。外灯の笠と電球は左に張り出す */
-var LAMP = {on:false, W:15, H:0, bx:3.5, spotR:0, spotL:0};
+var LAMP = {on:false, W:16, H:0, bx:5.5, spotR:0, spotL:0};
 function lampDraw(gap, width){
   var sc = CAT.sc, H = Math.min(64, Math.floor((gap - 2) / sc)), el = $('lamp');
   LAMP.on = H >= 22 && width >= 200;
@@ -2596,27 +2598,28 @@ function lampDraw(gap, width){
   LAMP.H = H;
   var W = LAMP.W, r = [];
   function px(x, y, w, h, c){ r.push('<rect class="' + c + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>'); }
-  var by = 10;   // 電球の下の端
+  var by = 11;   // 電球の下の端
   // 灯り（暗い表示のときだけ見える）：電球から盤の上の端まで広がる光と、盤のふちの明るみ
   r.push('<defs><linearGradient id="lpCg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98c" stop-opacity=".34"/><stop offset="1" stop-color="#ffd98c" stop-opacity=".06"/></linearGradient>'
     + '<radialGradient id="lpGg"><stop offset="0" stop-color="#ffd98c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient></defs>');
-  var spread = Math.min(13, 3.5 + (H - by) * .3), tilt = (H - by) * .2, cx = LAMP.bx - tilt;   // 笠が少し道のほうを向いているので、光は左下へ斜めに落ちる
-  r.push('<polygon class="lpC" style="shape-rendering:auto" fill="url(#lpCg)" points="' + (LAMP.bx - 2) + ',' + (by - .6) + ' ' + (LAMP.bx + 1.4) + ',' + by + ' ' + (cx + spread) + ',' + H + ' ' + (cx - spread) + ',' + H + '"/>');
-  r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + LAMP.bx + '" cy="' + (by - 1.5) + '" rx="5" ry="4"/>');
+  var spread = Math.min(13, 3.5 + (H - by) * .3), tilt = (H - by) * .2, cx = LAMP.bx - tilt;   // 笠の口が少し道のほう（左下）を向いているので、光もその向きに斜めに落ちる
+  r.push('<polygon class="lpC" style="shape-rendering:auto" fill="url(#lpCg)" points="' + (LAMP.bx - 3.4) + ',' + (by - 1.2) + ' ' + (LAMP.bx + 2.6) + ',' + (by - 2.4) + ' ' + (cx + spread) + ',' + H + ' ' + (cx - spread) + ',' + H + '"/>');
+  r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + (LAMP.bx - .5) + '" cy="' + (by - 1.5) + '" rx="5" ry="4"/>');
   r.push('<ellipse class="lpC" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + cx + '" cy="' + H + '" rx="' + (spread + 2) + '" ry="1.6"/>');
   // 柱（右の2列）、てっぺんの帽子、足もと
-  px(12, 1, 2, H - 1, 'lpP'); px(11, 0, 4, 1, 'lpP'); px(11, H - 1, 4, 1, 'lpP');
+  px(13, 1, 2, H - 1, 'lpP'); px(12, 0, 4, 1, 'lpP'); px(12, H - 1, 4, 1, 'lpP');
   // 外灯の腕と支え
-  px(4, 2, 8, 1, 'lpP'); px(4, 3, 1, 1, 'lpP'); px(10, 3, 1, 1, 'lpP'); px(11, 4, 1, 1, 'lpP');
+  px(7, 2, 6, 1, 'lpP'); px(7, 3, 1, 1, 'lpP'); px(11, 3, 1, 1, 'lpP'); px(12, 4, 1, 1, 'lpP');
   // 笠（ほうろうの傘）と電球
-  px(4, 4, 3, 1, 'lpS'); px(2, 5, 6, 1, 'lpS'); px(1, 6, 8, 1, 'lpS'); px(0, 7, 7, 1, 'lpS');   // 縁は左が少し下がる
-  px(2, 8, 3, 1, 'lpB'); px(3, 9, 1, 1, 'lpB');
+  // 笠：ほうろうの傘を、口が左下を向くように少し傾けたもの（縁は左が2ドット下がる）
+  [[6, 3], [4, 6], [3, 8], [2, 9], [1, 7], [0, 4]].forEach(function(a, i){ px(a[0], 4 + i, a[1], 1, 'lpS'); });
+  px(4, 9, 3, 1, 'lpB'); px(5, 10, 1, 1, 'lpB');
   // 足場のくい（左右に交互）と、小さな札
-  for (var y = 14, k = 0; y < H - 14; y += 5, k++) px(k % 2 ? 14 : 11, y, 1, 1, 'lpP');   // 登るためのくいは高い所から始まる（下の2本はなし）
-  if (H >= 30) { var ty = Math.round(H * .42); px(11, ty, 4, 6, 'lpR'); px(12, ty + 1, 2, 1, 'lpW'); px(12, ty + 3, 2, 1, 'lpW'); }
+  for (var y = 15, k = 0; y < H - 14; y += 5, k++) px(k % 2 ? 15 : 12, y, 1, 1, 'lpP');   // 登るためのくいは高い所から始まる（下の2本はなし）
+  if (H >= 30) { var ty = Math.round(H * .42); px(12, ty, 4, 6, 'lpR'); px(13, ty + 1, 2, 1, 'lpW'); px(13, ty + 3, 2, 1, 'lpW'); }
   el.innerHTML = '<svg width="' + W * sc + '" height="' + H * sc + '" viewBox="0 0 ' + W + ' ' + H + '">' + r.join('') + '</svg>';
   // ねこが外灯の真下に来る位置（右向きなら頭は10列中の右寄り、左向きなら左寄り）
-  var bulbX = width - W * sc + (LAMP.bx - (H - by) * .2 * .5) * sc;   // 電球と光だまりの間
+  var bulbX = width - 8 - W * sc + (LAMP.bx - (H - by) * .2 * .5) * sc;   // 電球と光だまりの間
   LAMP.spotR = Math.max(0, Math.min(CAT.maxX, Math.round((bulbX - 7.5 * sc) / sc) * sc));
   LAMP.spotL = Math.max(0, Math.min(CAT.maxX, Math.round((bulbX - 2.5 * sc) / sc) * sc));
 }
