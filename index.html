@@ -103,7 +103,7 @@ html[lang=en] .mtile:not(.wide) span{font-size:min(15px,3.7vw)}   /* Achievement
 /* 盤の右上に立つ昔ながらの電柱と外灯（v0.21.0）。暗い表示のときだけ灯りがつく。ねこより奥 */
 #lamp{position:absolute;right:8px;bottom:0;pointer-events:none}   /* 盤の右の角丸からはみ出さないよう、内側へ8px */
 #lamp svg{display:block;overflow:visible;shape-rendering:crispEdges}
-#lamp .lpP{fill:var(--pole)}#lamp .lpS{fill:var(--shade)}#lamp .lpB{fill:var(--bulb)}#lamp .lpR{fill:#8a5a4e}#lamp .lpW{fill:var(--bg)}
+#lamp .lpP{fill:var(--pole)}#lamp .lpS{fill:var(--shade)}#lamp .lpB{fill:var(--bulb)}
 #lamp .lpC,#lamp .lpG{opacity:0;transition:opacity .25s}
 body.lampOn #lamp .lpB{fill:#ffdf96}
 body.lampOn #lamp .lpC,body.lampOn #lamp .lpG{opacity:1}
@@ -1358,6 +1358,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.21.11', d:'2026-12-28', items:['🏮 電柱の赤い小さな札を外しました'],
+    en:['🏮 Removed the small red plate from the utility pole']},
   {v:'0.21.10', d:'2026-12-28', items:['🏮 外灯の笠のまわりのぼんやりした光を、もっと淡くしました'],
     en:['🏮 The hazy glow around the lamp shade is now fainter']},
   {v:'0.21.9', d:'2026-12-28', items:['🏮 外灯の光を、霧の夜らしいやわらかな一つの広がりにしました。電球のまわりには、ぼんやりした光の輪ができます'],
@@ -2647,9 +2649,8 @@ function lampDraw(gap, width){
   r.push('<g transform="rotate(' + (ang * 180 / Math.PI) + ' 5.5 4)" style="shape-rendering:geometricPrecision">'
     + '<polygon class="lpS" points="4,4 7,4 7,5 8,5 8,6 9,6 9,7 10,7 10,8 1,8 1,7 2,7 2,6 3,6 3,5 4,5"/>'
     + '<polygon class="lpB" points="4,8 7,8 7,9 6,9 6,10 5,10 5,9 4,9"/></g>');
-  // 足場のくい（左右に交互）と、小さな札
+  // 足場のくい（左右に交互）。小さな札は、何かわかりにくいので外した（v0.21.11）
   for (var y = 15, k = 0; y < H - 14; y += 5, k++) px(k % 2 ? 15 : 12, y, 1, 1, 'lpP');   // 登るためのくいは高い所から始まる（下の2本はなし）
-  if (H >= 30) { var ty = Math.round(H * .42); px(12, ty, 4, 6, 'lpR'); px(13, ty + 1, 2, 1, 'lpW'); px(13, ty + 3, 2, 1, 'lpW'); }
   el.innerHTML = '<svg width="' + W * sc + '" height="' + H * sc + '" viewBox="0 0 ' + W + ' ' + H + '">' + r.join('') + '</svg>';
   // ねこが外灯の真下に来る位置（右向きなら頭は10列中の右寄り、左向きなら左寄り）
   var bulbX = width - 8 - W * sc + (LAMP.bx - 1 - (H - by) * .1) * sc;   // 電球と光だまりの間
