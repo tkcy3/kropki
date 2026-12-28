@@ -17,9 +17,9 @@
 :root{
   --side:10px;
   /* 暗い表示＝灯りを消した部屋（v0.21.0〜）。明るい表示と同じ温かい色味のまま、明るさだけ落とす */
-  --bg:#2b2925;--panel:#34312c;--line:#7f776b;--frame:#c9c0b2;--cell:#2e2b27;--fg:#f7f3ec;--given:#ffffff;--user:#c4dcff;--memo:#ffffff;
-  --sel:#5b4c2c;--hl:#383530;--same:#3a434d;--err:#f0998c;--muted:#cfc7bb;--btn:#8d8579;--accent:#e2b05a;--good:#8cbf96;
-  --num:#5a6274;--numTx:#ffffff;--numPress:#e2b05a;--memoBtn:#34312c;--memoPress:#e2b05a;--pressTx:#2a2418;
+  --bg:#2b2925;--panel:#34312c;--line:#7f776b;--frame:#c9c0b2;--cell:#2e2b27;--fg:#ffffff;--given:#ffffff;--user:#c4dcff;--memo:#ffffff;
+  --sel:#5b4c2c;--hl:#383530;--same:#3a434d;--err:#f0998c;--muted:#e6dfd4;--btn:#b5ad9f;--accent:#e2b05a;--good:#8cbf96;
+  --num:#677189;--numTx:#ffffff;--numPress:#e2b05a;--memoBtn:#34312c;--memoPress:#e2b05a;--pressTx:#2a2418;
   --catInk:#d6cfc3;--relbg:rgba(212,162,76,.2);--put:rgba(212,162,76,.33);--mput:rgba(212,162,76,.2);--del:rgba(224,138,126,.33);
   --pole:#5c554b;--shade:#6f665a;--bulb:#8a8377;
 }
@@ -1380,6 +1380,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.8', d:'2026-12-28', items:['🌙 夜の画面の、盤以外の文字・ボタンの枠・数字ボタンを、盤と同じくらいくっきりさせました'],
+    en:['🌙 On the night screen, text, button borders and number buttons outside the board are now as crisp as the board itself']},
   {v:'0.23.7', d:'2026-12-28', items:['🌙 夜の画面で、盤のまわりのボタンの枠・文字・数字ボタンを明るく見やすくしました'],
     en:['🌙 On the night screen, button borders, labels and the number buttons around the board are now brighter and easier to see']},
   {v:'0.23.6', d:'2026-12-28', items:['🌙 夜の盤の仕切り線と外枠を、はっきり見えるようにしました'],
