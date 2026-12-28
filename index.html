@@ -139,7 +139,7 @@ body:not(.light):not(.dusk):not(.dawn) #catSp rect.eye{fill:#e8d36a}
 #catBody.shock{animation:catShock .48s steps(1)}
 @keyframes catShock{0%{transform:translate(0,-3px)}25%{transform:translate(-3px,0)}50%{transform:translate(3px,0)}75%{transform:translate(-3px,0)}100%{transform:translate(0,0)}}
 #catBox::before{content:'';position:absolute;left:-14px;right:-14px;top:-16px;bottom:-6px}
-#catFx{position:absolute;left:30%;top:-11px;font-size:14px;font-weight:800;line-height:1;color:var(--catInk);pointer-events:none;white-space:nowrap}
+#catFx{position:absolute;left:30%;bottom:calc(100% + 4px);font-size:14px;font-weight:800;line-height:.8;color:var(--catInk);pointer-events:none;white-space:nowrap}   /* 吹き出しは頭から2ドットあけて置く（v0.23.12。1コマ目が耳にくっついていた） */
 #catFx.on{}
 #catFx.snore{opacity:.4;font-weight:700}
 @keyframes catFx{0%{transform:translate(0,0)}35%{transform:translate(2px,-3px)}70%{transform:translate(4px,-6px)}100%{transform:translate(4px,-6px)}}
@@ -1381,6 +1381,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.12', d:'2026-12-28', items:['🐈‍⬛ ねこのリアクション（♪・！・？・♡・zzz）が、出た瞬間に頭にくっつかないよう、少し上に出るようにしました'],
+    en:['🐈‍⬛ The cat’s reactions (♪, !, ?, ♡, zzz) now appear a little higher, so they no longer touch its head at first']},
   {v:'0.23.11', d:'2026-12-28', items:['🐈‍⬛ ねこの目が透けて後ろの電柱が見えていたのを直しました。昼は白い目、夜は光る目です'],
     en:['🐈‍⬛ The cat’s eyes no longer show the pole behind them: they’re white by day and glow at night']},
   {v:'0.23.10', d:'2026-12-28', items:['🐈‍⬛ ねこが端からのぞき込むときは、盤の端ぎりぎりまで乗り出すようにしました（座るのは角の手前まで）'],
