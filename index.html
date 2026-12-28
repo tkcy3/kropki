@@ -1358,6 +1358,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.21.7', d:'2026-12-28', items:['🏮 外灯の光のまわりに、本物どおりの角度で広がるごく薄い明かりを重ねました'],
+    en:['🏮 A faint, wider glow now surrounds the lamp’s light, spreading at a true-to-life angle']},
   {v:'0.21.6', d:'2026-12-28', items:['🏮 外灯の光が、電球からではなく笠の口いっぱいから広がるようにしました'],
     en:['🏮 The lamp’s light now spreads from the full width of the shade, not from the bulb alone']},
   {v:'0.21.5', d:'2026-12-28', items:['🏮 外灯の笠を、光が落ちる左下のほうへ少し傾けました'],
@@ -2616,6 +2618,11 @@ function lampDraw(gap, width){
   // 光は電球からではなく、笠の口（縁の幅）いっぱいから広がる
   var b0 = rot(5.5, 9.4), m0 = rot(5.5, 8), spread = Math.min(15, 4.5 + (H - m0[1]) * .28), cx = m0[0] - (H - m0[1]) * TILT;
   var l0 = rot(1, 8), r0 = rot(10, 8);
+  // その外側に、本物どおりの角度（笠の中の電球と縁を結ぶ線）で広がるごく薄い光。笠の口から離れるほど消えていく
+  var s0 = rot(5.5, 4.4), ext = function(e){ var k = (H - e[1]) / (e[1] - s0[1]); return [e[0] + (e[0] - s0[0]) * k, H]; }, lB = ext(l0), rB = ext(r0), rr = (H - m0[1]) * 1.15;
+  r.push('<radialGradient id="lpOg" gradientUnits="userSpaceOnUse" cx="' + m0[0] + '" cy="' + m0[1] + '" r="' + rr + '"><stop offset="0" stop-color="#ffd98c" stop-opacity=".15"/><stop offset=".6" stop-color="#ffd98c" stop-opacity=".06"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
+    + '<filter id="lpBl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>');   // 縁はぼんやり（電球には大きさがあるので）
+  r.push('<polygon class="lpC" filter="url(#lpBl)" style="shape-rendering:auto" fill="url(#lpOg)" points="' + l0[0] + ',' + l0[1] + ' ' + r0[0] + ',' + r0[1] + ' ' + rB[0] + ',' + H + ' ' + lB[0] + ',' + H + '"/>');
   r.push('<polygon class="lpC" style="shape-rendering:auto" fill="url(#lpCg)" points="' + l0[0] + ',' + l0[1] + ' ' + r0[0] + ',' + r0[1] + ' ' + (cx + spread) + ',' + H + ' ' + (cx - spread) + ',' + H + '"/>');
   r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + b0[0] + '" cy="' + (b0[1] - 1) + '" rx="5" ry="4"/>');
   r.push('<ellipse class="lpC" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + cx + '" cy="' + H + '" rx="' + (spread + 2) + '" ry="1.6"/>');
