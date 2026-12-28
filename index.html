@@ -1380,6 +1380,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.9', d:'2026-12-28', items:['🐈‍⬛ ねこが盤の角の丸みの上まで行かないようにしました'],
+    en:['🐈‍⬛ The cat no longer walks out onto the rounded corners of the board']},
   {v:'0.23.8', d:'2026-12-28', items:['🌙 夜の画面の、盤以外の文字・ボタンの枠・数字ボタンを、盤と同じくらいくっきりさせました'],
     en:['🌙 On the night screen, text, button borders and number buttons outside the board are now as crisp as the board itself']},
   {v:'0.23.7', d:'2026-12-28', items:['🌙 夜の画面で、盤のまわりのボタンの枠・文字・数字ボタンを明るく見やすくしました'],
@@ -2682,7 +2684,7 @@ CLK.init({key:'kropki_clock',
     CK_T = setTimeout(function(){ clearInterval(CK_IV); c.innerHTML = ''; }, 6500);
   }});
 function catEarsBack(m){ var r = m.slice(); r[0] = '..........'; r[1] = '#...#' + r[1].slice(5); return r; }
-var CAT = {on:false, sc:2, peekT:0, sleepAt:0, x:0, maxX:0, dir:-1, to:0, state:'sit', tail:0, frame:0, tick:0, blink:0, react:null, last:Date.now(), lookT:0};
+var CAT = {on:false, sc:2, minX:8, peekT:0, sleepAt:0, x:0, maxX:0, dir:-1, to:0, state:'sit', tail:0, frame:0, tick:0, blink:0, react:null, last:Date.now(), lookT:0};
 /* 外灯を見上げる（目を上に） */
 var CAT_UP = ["#...#.....","##.##.....","#.#.#.....","#####.....","#####.....",".###...#..",".####..#..","######.#..","########.."];
 /* 電柱と外灯（1マス＝ねこの1ドット）。W 列ぶんの幅で、右の2列が柱。外灯の笠と電球は左に張り出す */
@@ -2733,8 +2735,8 @@ function lampDraw(gap, width){
   el.innerHTML = '<svg width="' + W * sc + '" height="' + H * sc + '" viewBox="0 0 ' + W + ' ' + H + '">' + r.join('') + '</svg>';
   // ねこが外灯の真下に来る位置（右向きなら頭は10列中の右寄り、左向きなら左寄り）
   var bulbX = width - 8 - W * sc + (LAMP.bx - 1 - (H - by) * .1) * sc;   // 電球と光だまりの間
-  LAMP.spotR = Math.max(0, Math.min(CAT.maxX, Math.round((bulbX - 7.5 * sc) / sc) * sc));
-  LAMP.spotL = Math.max(0, Math.min(CAT.maxX, Math.round((bulbX - 2.5 * sc) / sc) * sc));
+  LAMP.spotR = Math.max(CAT.minX, Math.min(CAT.maxX, Math.round((bulbX - 7.5 * sc) / sc) * sc));
+  LAMP.spotL = Math.max(CAT.minX, Math.min(CAT.maxX, Math.round((bulbX - 2.5 * sc) / sc) * sc));
 }
 function lampLit(){ return LAMP.on && document.body.classList.contains('lampOn'); }
 function catSprite(){
@@ -2785,8 +2787,11 @@ function catLayout(gap, width, bottom, left){
   // the cat only walks along the top edge of the board
   st.style.height = gap + 'px'; st.style.bottom = bottom + 'px'; st.style.top = 'auto';
   st.style.left = left + 'px'; st.style.right = 'auto'; st.style.width = width + 'px';
-  CAT.maxX = Math.max(0, Math.floor((width - 10*CAT.sc) / CAT.sc) * CAT.sc);
+  // 盤の角の丸みの上までは行かない（左右とも12px内側まで。端からのぞき込むときも頭が角にかからない。v0.23.9 ユーザー：「角まで行くと落ちそう」）
+  CAT.minX = 6 * CAT.sc;
+  CAT.maxX = Math.max(CAT.minX, Math.floor((width - 10*CAT.sc - 6*CAT.sc) / CAT.sc) * CAT.sc);
   if (CAT.x > CAT.maxX) CAT.x = CAT.maxX;
+  if (CAT.x < CAT.minX) CAT.x = CAT.minX;
   lampDraw(gap, width);
   catDraw();
 }
@@ -2857,13 +2862,13 @@ setInterval(function(){  // one tick = 180 ms
     if (CAT.tick % 5 === 0) { CAT.tail ^= 1; redraw = true; }
     if (CAT.tick % 23 === 0) { CAT.blink = 1; redraw = true; }
     if (Math.random() < 0.003 && CAT.maxX > 30) {
-      var r = Math.random(), to = r < 0.2 ? 0 : r < 0.4 ? CAT.maxX : Math.round(Math.random() * CAT.maxX / CAT.sc) * CAT.sc;
+      var r = Math.random(), to = r < 0.2 ? CAT.minX : r < 0.4 ? CAT.maxX : Math.max(CAT.minX, Math.round(Math.random() * CAT.maxX / CAT.sc) * CAT.sc);
       if (lampLit() && Math.random() < 0.45) to = CAT.x < LAMP.spotR ? LAMP.spotR : LAMP.spotL;   // 夜は外灯の下へ行きたがる
       if (Math.abs(to - CAT.x) >= 6 * CAT.sc) { CAT.to = to; CAT.dir = to > CAT.x ? 1 : -1; CAT.state = 'walk'; CAT.frame = 0; redraw = true; }
     }
   } else if (CAT.state === 'sleep' && !CAT.react && Math.random() < 0.0012 && CAT.maxX > 30) {
     // once in a long while it wakes up by itself and strolls somewhere
-    var r2 = Math.random(), to2 = r2 < 0.25 ? 0 : r2 < 0.5 ? CAT.maxX : Math.round(Math.random() * CAT.maxX / CAT.sc) * CAT.sc;
+    var r2 = Math.random(), to2 = r2 < 0.25 ? CAT.minX : r2 < 0.5 ? CAT.maxX : Math.max(CAT.minX, Math.round(Math.random() * CAT.maxX / CAT.sc) * CAT.sc);
     if (lampLit() && Math.random() < 0.45) to2 = CAT.x < LAMP.spotR ? LAMP.spotR : LAMP.spotL;
     if (Math.abs(to2 - CAT.x) >= 6 * CAT.sc) { catFx(''); CAT.to = to2; CAT.dir = to2 > CAT.x ? 1 : -1; CAT.state = 'walk'; CAT.frame = 0; CAT.last = Date.now(); redraw = true; }
   } else if (CAT.state === 'walk' && CAT.tick % 2 === 0) {   // a frame every 360 ms, one pixel every other frame
@@ -2871,7 +2876,7 @@ setInterval(function(){  // one tick = 180 ms
     if (CAT.frame % 2 === 1) CAT.x += CAT.dir * CAT.sc;
     if ((CAT.dir > 0 && CAT.x >= CAT.to) || (CAT.dir < 0 && CAT.x <= CAT.to)) {
       CAT.x = CAT.to; CAT.frame = 0;
-      var atEdge = (CAT.dir < 0 && CAT.x <= 0) || (CAT.dir > 0 && CAT.x >= CAT.maxX);
+      var atEdge = (CAT.dir < 0 && CAT.x <= CAT.minX) || (CAT.dir > 0 && CAT.x >= CAT.maxX);
       var atLamp = lampLit() && CAT.x === (CAT.dir > 0 ? LAMP.spotR : LAMP.spotL);
       if (atLamp) { CAT.state = 'look'; CAT.lookT = 0; CAT.last = Date.now(); }   // 外灯の下に来たら、しばらく灯りを見上げる
       else if (atEdge && Math.random() < 0.6) { CAT.state = 'peek'; CAT.peekT = 0; } else CAT.state = 'sit';
