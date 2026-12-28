@@ -1358,6 +1358,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.21.9', d:'2026-12-28', items:['🏮 外灯の光を、霧の夜らしいやわらかな一つの広がりにしました。電球のまわりには、ぼんやりした光の輪ができます'],
+    en:['🏮 The lamp light is now one soft spread, like on a misty night, with a hazy ring of light around the bulb']},
   {v:'0.21.8', d:'2026-12-28', items:['🏮 外灯の灯りを、本物の夜らしくしました。電球はまぶしく光り、盤のふちに光だまりができ、電柱の外灯側が照らされます。光の筋は薄霧くらいの淡さに'],
     en:['🏮 The lamp light looks more like a real night: the bulb glows brightly, a pool of light falls on the edge of the board, and the side of the pole facing the lamp is lit. The beam itself is now faint, like a light mist']},
   {v:'0.21.7', d:'2026-12-28', items:['🏮 外灯の光のまわりに、本物どおりの角度で広がるごく薄い明かりを重ねました'],
@@ -2617,20 +2619,21 @@ function lampDraw(gap, width){
     + '<radialGradient id="lpGg"><stop offset="0" stop-color="#fff2c8" stop-opacity=".9"/><stop offset=".25" stop-color="#ffd98c" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
     + '<radialGradient id="lpPg"><stop offset="0" stop-color="#ffd98c" stop-opacity=".85"/><stop offset=".45" stop-color="#ffd98c" stop-opacity=".35"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
     + '<linearGradient id="lpSg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98c" stop-opacity=".08"/></linearGradient>'
-    + '<filter id="lpBs" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter></defs>');
+    + '<radialGradient id="lpHg"><stop offset="0" stop-color="#ffd98c" stop-opacity=".22"/><stop offset=".6" stop-color="#ffd98c" stop-opacity=".1"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient></defs>');
   // 笠は腕の付け根（5.5, 4）を軸に、口が道のほう（左下）を向くよう少し傾ける。光もその向きに斜めに落ちる
-  var TILT = .2, ang = Math.atan(TILT), sn = Math.sin(ang), cs = Math.cos(ang);
+  var TILT = .2, SRC = -3, ang = Math.atan(TILT), sn = Math.sin(ang), cs = Math.cos(ang);
   function rot(x, y){ var dx = x - 5.5, dy = y - 4; return [5.5 + dx * cs - dy * sn, 4 + dx * sn + dy * cs]; }
   // 光は電球からではなく、笠の口（縁の幅）いっぱいから広がる
   var b0 = rot(5.5, 9.4), m0 = rot(5.5, 8), spread = Math.min(15, 4.5 + (H - m0[1]) * .28), cx = m0[0] - (H - m0[1]) * TILT;
   var l0 = rot(1, 8), r0 = rot(10, 8);
-  // その外側に、本物どおりの角度（笠の中の電球と縁を結ぶ線）で広がるごく薄い光。笠の口から離れるほど消えていく
-  var s0 = rot(5.5, 4.4), ext = function(e){ var k = (H - e[1]) / (e[1] - s0[1]); return [e[0] + (e[0] - s0[0]) * k, H]; }, lB = ext(l0), rB = ext(r0), rr = (H - m0[1]) * 1.15;
-  r.push('<radialGradient id="lpOg" gradientUnits="userSpaceOnUse" cx="' + m0[0] + '" cy="' + m0[1] + '" r="' + rr + '"><stop offset="0" stop-color="#ffd98c" stop-opacity=".08"/><stop offset=".6" stop-color="#ffd98c" stop-opacity=".03"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
+  // 霧の夜の光：笠の口から広がり、笠の近くほど明るく、離れるほど霧に溶ける。明るい芯や二重の境目は作らない（v0.21.9 ユーザー）
+  // SRC：広がりの角度を決める「笠の中の光の出どころ」の高さ。小さいほど狭い
+  var s0 = rot(5.5, SRC), ext = function(e){ var k = (H - e[1]) / (e[1] - s0[1]); return [e[0] + (e[0] - s0[0]) * k, H]; }, lB = ext(l0), rB = ext(r0), rr = (H - m0[1]) * 1.15;
+  r.push('<radialGradient id="lpOg" gradientUnits="userSpaceOnUse" cx="' + m0[0] + '" cy="' + m0[1] + '" r="' + rr + '"><stop offset="0" stop-color="#ffd98c" stop-opacity=".2"/><stop offset=".35" stop-color="#ffd98c" stop-opacity=".09"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
     + '<filter id="lpBl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>');   // 縁はぼんやり（電球には大きさがあるので）
   r.push('<polygon class="lpC" filter="url(#lpBl)" style="shape-rendering:auto" fill="url(#lpOg)" points="' + l0[0] + ',' + l0[1] + ' ' + r0[0] + ',' + r0[1] + ' ' + rB[0] + ',' + H + ' ' + lB[0] + ',' + H + '"/>');
-  r.push('<polygon class="lpC" filter="url(#lpBs)" style="shape-rendering:auto" fill="url(#lpCg)" points="' + l0[0] + ',' + l0[1] + ' ' + r0[0] + ',' + r0[1] + ' ' + (cx + spread) + ',' + H + ' ' + (cx - spread) + ',' + H + '"/>');
-  r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + b0[0] + '" cy="' + b0[1] + '" rx="7" ry="6"/>');   // まぶしい電球
+  r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpHg)" cx="' + b0[0] + '" cy="' + b0[1] + '" rx="13" ry="12"/>');   // 霧の中で見える、電球のまわりの光の輪
+  r.push('<ellipse class="lpG" style="shape-rendering:auto" fill="url(#lpGg)" cx="' + b0[0] + '" cy="' + b0[1] + '" rx="6" ry="5.5"/>');   // まぶしい電球
   r.push('<ellipse class="lpC" style="shape-rendering:auto" fill="url(#lpPg)" cx="' + cx + '" cy="' + H + '" rx="' + (spread + 8) + '" ry="4.5"/>');   // 盤のふちの光だまり（真下が明るい）
   // 柱（右の2列）、てっぺんの帽子、足もと
   px(13, 1, 2, H - 1, 'lpP'); px(12, 0, 4, 1, 'lpP'); px(12, H - 1, 4, 1, 'lpP');
