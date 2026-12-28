@@ -1380,6 +1380,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.10', d:'2026-12-28', items:['🐈‍⬛ ねこが端からのぞき込むときは、盤の端ぎりぎりまで乗り出すようにしました（座るのは角の手前まで）'],
+    en:['🐈‍⬛ When the cat peeks over the edge, it now leans right out to the very edge of the board (it still sits back from the corners)']},
   {v:'0.23.9', d:'2026-12-28', items:['🐈‍⬛ ねこが盤の角の丸みの上まで行かないようにしました'],
     en:['🐈‍⬛ The cat no longer walks out onto the rounded corners of the board']},
   {v:'0.23.8', d:'2026-12-28', items:['🌙 夜の画面の、盤以外の文字・ボタンの枠・数字ボタンを、盤と同じくらいくっきりさせました'],
@@ -2774,7 +2776,8 @@ function catDraw(){
     sv.style.setProperty('--catBody', 'rgb(' + c0.map(function(v, i){ return Math.round(v + (c1[i] - v) * f); }).join(',') + ')');
     sv.style.filter = k > .02 ? 'drop-shadow(0 -1px 0 rgba(230,222,205,' + a1 + ')) drop-shadow(1px 0 0 rgba(230,222,205,' + a2 + ')) drop-shadow(-1px 0 0 rgba(230,222,205,' + a3 + '))' : '';
   }
-  $('catBox').style.left = (CAT.x - (flip ? 0 : over * CAT.sc)) + 'px';
+  var ps = CAT.state === 'peek' ? 3 * CAT.sc : 0;   // のぞき込むときだけ、端ぎりぎりまで乗り出す（座ったり歩いたりは角の手前まで）
+  $('catBox').style.left = (CAT.x - (flip ? -ps : over * CAT.sc + ps)) + 'px';
   $('catBox').style.bottom = (-(h - 9) * CAT.sc) + 'px';
   var headX = CAT.state === 'peek' ? (flip ? 0.85 : 0.15) : (flip ? 0.75 : 0.35);
   $('catFx').style.left = Math.round(w * CAT.sc * headX) + 'px';
