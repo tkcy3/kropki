@@ -129,6 +129,7 @@ body.thFade,body.thFade *{transition:background-color 2.4s ease,color 2.4s ease,
 #catBody{transform-origin:50% 100%}
 #catSp svg{display:block;shape-rendering:crispEdges}
 #catSp rect{fill:var(--catInk)}
+#catSp rect.eye{fill:#fff}
 /* 暗い画面でも黒猫のまま（v0.22.0）。ふちのほんのりした明るさは外灯に近いほど強く、離れると目だけが光って見える */
 body:not(.light):not(.dusk):not(.dawn) #catSp rect{fill:var(--catBody,#161412)}
 body:not(.light):not(.dusk):not(.dawn) #catSp rect.eye{fill:#e8d36a}
@@ -1380,6 +1381,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.23.11', d:'2026-12-28', items:['🐈‍⬛ ねこの目が透けて後ろの電柱が見えていたのを直しました。昼は白い目、夜は光る目です'],
+    en:['🐈‍⬛ The cat’s eyes no longer show the pole behind them: they’re white by day and glow at night']},
   {v:'0.23.10', d:'2026-12-28', items:['🐈‍⬛ ねこが端からのぞき込むときは、盤の端ぎりぎりまで乗り出すようにしました（座るのは角の手前まで）'],
     en:['🐈‍⬛ When the cat peeks over the edge, it now leans right out to the very edge of the board (it still sits back from the corners)']},
   {v:'0.23.9', d:'2026-12-28', items:['🐈‍⬛ ねこが盤の角の丸みの上まで行かないようにしました'],
@@ -2763,7 +2766,10 @@ function catDraw(){
   var s = '<svg width="' + w*CAT.sc + '" height="' + h*CAT.sc + '" viewBox="0 0 ' + w + ' ' + h + '">';
   for (var y = 0; y < h; y++) for (var x = 0; x < m[y].length; x++) if (m[y][x] === '#') s += '<rect x="' + (flip ? w-1-x : x) + '" y="' + y + '" width="1.02" height="1.02"/>';
   var cl = document.body.classList, night = !cl.contains('light') && !cl.contains('dusk') && !cl.contains('dawn');
-  if (night) for (var ey = 2; ey <= 3; ey++) if (m[ey] && m[ey].slice(0, 5) === '#.#.#') [1, 3].forEach(function(ex){ s += '<rect class="eye" x="' + (flip ? w-1-ex : ex) + '" y="' + ey + '" width="1.02" height="1.02"/>'; });   // 夜は目が光る
+  // 目（上下左右を体に囲まれたすき間）は塗る。昼は白、夜は光る黄色（v0.23.11：すき間から後ろの電柱が透けて見えていた）
+  for (var ey = 1; ey < h - 1; ey++) for (var ex = 1; ex < m[ey].length - 1; ex++)
+    if (m[ey][ex] !== '#' && m[ey][ex-1] === '#' && m[ey][ex+1] === '#' && (m[ey-1][ex] || '') === '#' && (m[ey+1][ex] || '') === '#')
+      s += '<rect class="eye" x="' + (flip ? w-1-ex : ex) + '" y="' + ey + '" width="1.02" height="1.02"/>';
   $('catSp').innerHTML = s + '</svg>';
   var sv = $('catSp').firstChild;
   if (!night) { sv.style.filter = ''; sv.style.removeProperty('--catBody'); }
