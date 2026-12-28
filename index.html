@@ -1358,6 +1358,8 @@ function a2hIos(){
 })();
 /*A2HI-END*/
 var CHANGELOG = [
+  {v:'0.21.10', d:'2026-12-28', items:['🏮 外灯の笠のまわりのぼんやりした光を、もっと淡くしました'],
+    en:['🏮 The hazy glow around the lamp shade is now fainter']},
   {v:'0.21.9', d:'2026-12-28', items:['🏮 外灯の光を、霧の夜らしいやわらかな一つの広がりにしました。電球のまわりには、ぼんやりした光の輪ができます'],
     en:['🏮 The lamp light is now one soft spread, like on a misty night, with a hazy ring of light around the bulb']},
   {v:'0.21.8', d:'2026-12-28', items:['🏮 外灯の灯りを、本物の夜らしくしました。電球はまぶしく光り、盤のふちに光だまりができ、電柱の外灯側が照らされます。光の筋は薄霧くらいの淡さに'],
@@ -2619,7 +2621,7 @@ function lampDraw(gap, width){
     + '<radialGradient id="lpGg"><stop offset="0" stop-color="#fff2c8" stop-opacity=".9"/><stop offset=".25" stop-color="#ffd98c" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
     + '<radialGradient id="lpPg"><stop offset="0" stop-color="#ffd98c" stop-opacity=".85"/><stop offset=".45" stop-color="#ffd98c" stop-opacity=".35"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>'
     + '<linearGradient id="lpSg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98c" stop-opacity=".08"/></linearGradient>'
-    + '<radialGradient id="lpHg"><stop offset="0" stop-color="#ffd98c" stop-opacity=".22"/><stop offset=".6" stop-color="#ffd98c" stop-opacity=".1"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient></defs>');
+    + '<radialGradient id="lpHg"><stop offset="0" stop-color="#ffd98c" stop-opacity=".1"/><stop offset=".6" stop-color="#ffd98c" stop-opacity=".04"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient></defs>');
   // 笠は腕の付け根（5.5, 4）を軸に、口が道のほう（左下）を向くよう少し傾ける。光もその向きに斜めに落ちる
   var TILT = .2, SRC = -3, ang = Math.atan(TILT), sn = Math.sin(ang), cs = Math.cos(ang);
   function rot(x, y){ var dx = x - 5.5, dy = y - 4; return [5.5 + dx * cs - dy * sn, 4 + dx * sn + dy * cs]; }
